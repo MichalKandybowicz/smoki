@@ -3,8 +3,9 @@ from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from .arena import combat_stats, train, training_cost
+from .arena import SKILLS, combat_stats, train, training_cost
 from .models import Dragon, Keeper
+from .genetics import scaled
 
 
 class StatDevelopmentTests(TestCase):
@@ -33,6 +34,22 @@ class StatDevelopmentTests(TestCase):
             self.assertEqual(child.strength, min(15, 15 + mutation))
             self.assertEqual(child.combat_base['attack'], 20 + mutation)
             self.assertEqual(child.combat, {})
+
+    def test_random_eggs_have_persisted_independent_combat_bases(self):
+        spreads = [max(1, round(spec[1] / 4)) for spec in SKILLS.values()]
+        with patch('game.arena.random.randrange', side_effect=[v for spread in spreads for v in (0, spread)]):
+            low = Dragon.egg(self.keeper, 'Niskie')
+        with patch('game.arena.random.randrange', side_effect=[v for spread in spreads for v in (spread, 0)]):
+            high = Dragon.egg(self.keeper, 'Wysokie')
+        for dragon, sign in ((low, -1), (high, 1)):
+            dragon.refresh_from_db()
+            expected = {key: spec[1] + sign * spread
+                        for (key, spec), spread in zip(SKILLS.items(), spreads)}
+            self.assertEqual(dragon.combat_base, expected)
+            self.assertEqual(combat_stats(dragon), {key: round(scaled(value, dragon.tier), 2)
+                                                    for key, value in expected.items()})
+            self.assertEqual(dragon.combat, {})
+        self.assertNotEqual(sum(combat_stats(low).values()), sum(combat_stats(high).values()))
 
     def test_training_above_ten(self):
         dragon = Dragon.egg(self.keeper, 'Trening')

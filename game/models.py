@@ -92,9 +92,12 @@ class Dragon(models.Model):
 
     @classmethod
     def egg(cls, keeper, name, sex=None):
+        from .arena import roll_combat_base
+
         return cls.objects.create(
             keeper=keeper, name=name, sex=sex or random_sex(),
             element=random.choice(['Ogień', 'Lód', 'Las']),
+            combat_base=roll_combat_base(),
             strength=random.randint(1, 8) + random.randint(0, 7), speed=random.randint(1, 8) + random.randint(0, 7),
             luck=random.randint(1, 8) + random.randint(0, 7),
             defense=random.randint(1, 8) + random.randint(0, 7), stamina=random.randint(1, 8) + random.randint(0, 7),

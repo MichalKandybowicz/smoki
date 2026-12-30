@@ -43,6 +43,15 @@ def gains(skill):
 TRAINING_GAINS = {key: gains(key) for key in SKILLS}
 
 
+def roll_combat_base():
+    result = {}
+    for key, (_, base, _, _) in SKILLS.items():
+        spread = max(1, round(base / 4))
+        # Difference of uniform rolls gives a symmetric triangular distribution.
+        result[key] = base + random.randrange(spread + 1) - random.randrange(spread + 1)
+    return result
+
+
 def training_cost(level):
     return TRAINING[level] if level < len(TRAINING) else TRAINING[-1] + 500 * (level - len(TRAINING) + 1)
 
