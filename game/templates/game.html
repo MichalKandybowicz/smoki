@@ -18,7 +18,8 @@
 <button id="createEgg">Utwórz jajo</button></form>
 <p id="availability"></p>
 <button id="seeEggs" class="ghost">Magazyn jaj →</button></section>
-<div id="eggsPanel" hidden><div class="row"><h2>Moje jaja</h2></div>
+<div id="eggsPanel" hidden><div class="row"><h2>Moje jaja</h2></div><div class="row"><h3>Wylęgarnia · <span id="hatcheryCount"></span></h3><button id="expandHatchery"></button></div>
+<div id="hatcheryList"></div><h3>Magazyn jaj</h3>
 <p>Wybierz jajo, by sprawdzić statystyki i rodziców. Każde jajo zajmuje jedno miejsce w gnieździe.</p>
 <input id="searchEgg" type="search" placeholder="Szukaj po imieniu, żywiole lub jakości" aria-label="Szukaj jaj">
 <div id="eggList"></div></div><div id="itemsPanel" hidden>
@@ -101,7 +102,6 @@
 <div class="marketSectionHead"><div><small>RYNEK SUROWCÓW</small><h2>Przedmioty</h2></div>
 <p>Najtańsza sprzedaż i najlepsza oferta kupna są widoczne od razu. Wybierz „Więcej”, aby zobaczyć rynek.</p></div>
 <div id="itemOrders" class="itemCards"></div>
-<details class="merchantSales"><summary>Sprzedaż surowców kupcowi</summary><div id="offers"></div></details>
 </section>
 <section id="exchange" class="dragonMarket" hidden><div id="auctionTabs" class="subnav"></div><details class="marketListing"><summary>Wystaw smoka lub jajo</summary><form id="listing"><label>Smok lub jajo<select name="id" required></select></label><label>Cena początkowa<input type="number" name="price" min="1" max="999999999" required></label><button>Wystaw</button><small id="terms"></small></form></details>
 <div class="marketFilters" id="auctionFilters">
@@ -117,10 +117,10 @@
 </div>
 <dialog id="itemDetails" class="itemDetails" aria-labelledby="itemDetailName">
 <form method="dialog" class="modalBar"><button aria-label="Zamknij szczegóły przedmiotu">✕</button></form>
-<header class="itemDetailHead"><small>NOTOWANIA PRZEDMIOTU</small><h2 id="itemDetailName"></h2><p id="itemDetailInventory"></p></header>
+<header class="itemDetailHead"><small>NOTOWANIA PRZEDMIOTU</small><div id="itemDetailArtwork" class="itemDetailArtwork" aria-hidden="true"></div><h2 id="itemDetailName"></h2><p id="itemDetailInventory"></p></header>
 <div class="itemDetailStats" id="itemDetailSummary"></div>
 <div class="itemOffers" id="itemOffers"></div>
-<section class="itemHistory"><h3>Historia · średnia cena z 7 dni</h3><div id="itemHistory"></div></section>
+<section class="itemHistory"><h3>Historia · średnia cena z 7 dni</h3><p>W historii mogą pojawiać się przykładowe transakcje symulacyjne.</p><div id="itemHistory"></div></section>
 <section class="itemCreate"><h3>Wystaw własną ofertę</h3>
 <p>Oferta kupna rezerwuje złoto, a oferta sprzedaży przedmioty. Częściową ofertę możesz anulować w szczegółach rynku.</p>
 <form id="itemListing" class="marketFilters">
@@ -135,5 +135,5 @@
 <dialog><form id="egg"><h2>Nowe jajo</h2><label>Imię smoka<input name="name" required maxlength="24"></label>
 <button>Kup jajo</button> <button type="button" class="ghost" onclick="this.closest('dialog').close()">Anuluj</button></form></dialog>
 <dialog id="ancestor"><h2></h2><p></p><form method="dialog"><button>Zamknij</button></form></dialog>
-<output hidden></output><script defer src="/static/genetics.js"></script><script defer src="/static/notifications.js"></script><script defer src="/static/exchange.js"></script><script defer src="/static/game.js"></script><script defer src="/static/arena.js"></script><script defer src="/static/expeditions.js"></script>
+<output hidden></output><script defer src="/static/genetics.js"></script><script defer src="/static/notifications.js"></script><script defer src="/static/exchange.js"></script><script defer src="/static/game.js?v=merchant-removed-1"></script><script defer src="/static/arena.js"></script><script defer src="/static/expeditions.js"></script>
 {% endblock %}

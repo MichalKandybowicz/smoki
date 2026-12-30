@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.db.models import Count
 
 from . import genetics
-from .arena import SKILLS, attack, combat_stats, rotation, train
+from .arena import SKILLS, attack, combat_stats, rotation, train, training_cost, training_gain
 from .models import Dragon, ExpeditionReport
 from .notifications import record_ready, activity_key
 
@@ -125,26 +125,31 @@ def describe(d, now, knowledge):
                 base_attributes={field: getattr(d, field) for field in genetics.GENES if field != 'element'},
                 base_combat={key: spec[1] for key, spec in SKILLS.items()},
                 **attributes(d), fame=d.fame, hp=d.hp, max_hp=d.max_hp,
-                combat=combat_stats(d), levels=d.combat, opening=rotation(d)[0], next_attack=d.next_attack.timestamp() if d.next_attack else 0, gold_charm=d.gold_charm, blocked={key: recipe_block(d, key, now) for key in RECIPES},
+                combat=combat_stats(d), levels=d.combat, combat_base={key: d.combat_base.get(key, spec[1]) for key, spec in SKILLS.items()},
+                training_options={key: dict(cost=training_cost(d.combat.get(key, 0)), gain=training_gain(key, d.combat.get(key, 0))) for key in SKILLS}, opening=rotation(d)[0], next_attack=d.next_attack.timestamp() if d.next_attack else 0, gold_charm=d.gold_charm, blocked={key: recipe_block(d, key, now) for key in RECIPES},
                 resting=d.resting, rest_seconds=d.rest_seconds,
                 stage=d.stage, age=STAGES[d.stage], destination=d.destination,
                 ready=d.ready.timestamp() if d.ready else None,
                 routes=[route(d, key, knowledge[key]) for key in ROUTES])
 
 
+HATCHERY_PRICES = (1000, 4000, 12000, 50000)
+
+
 def play(keeper, data, now):
     owned = keeper.dragon_set.filter(released=False)
     action = data.get('action')
-    if action == 'sell':
-        item = data.get('item')
-        if item not in MARKET or keeper.inventory.get(item, 0) < 1:
-            raise ValueError('Brak tego surowca w magazynie.')
-        keeper.inventory[item] -= 1
-        if not keeper.inventory[item]:
-            del keeper.inventory[item]
-        keeper.gold += MARKET[item]
+    if action == 'expand_hatchery':
+        index = keeper.hatchery_slots - 2
+        if index >= len(HATCHERY_PRICES):
+            raise ValueError('Wylęgarnia ma już sześć miejsc.')
+        price = HATCHERY_PRICES[index]
+        if keeper.gold < price:
+            raise ValueError('Za mało złota na miejsce w wylęgarni.')
+        keeper.gold -= price
+        keeper.hatchery_slots += 1
         keeper.save()
-        return None, f'{item} · +{MARKET[item]} złota'
+        return None, 'Wykupiono miejsce w wylęgarni!'
     if action == 'expand':
         if keeper.gold < slot_price(keeper):
             raise ValueError('Za mało złota na nowe miejsce.')
@@ -285,6 +290,8 @@ def play(keeper, data, now):
             entry.update(title='Wyklucie smoka' if d.stage == 1 else 'Nowy etap wzrostu',
                          detail=f'{d.name} #{d.pk} · {STAGES[d.stage]}')
         else:
+            if d.stage == 0 and owned.filter(stage=0, ready__isnull=False).count() >= keeper.hatchery_slots:
+                raise ValueError('Wylęgarnia jest pełna. Wykluj gotowe jajo lub wykup miejsce.')
             d.ready = now + timedelta(seconds=GROWTH[d.stage])
             message = 'Trwa inkubacja' if not d.stage else 'Smok rośnie'
     else:

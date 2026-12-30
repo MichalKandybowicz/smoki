@@ -25,6 +25,16 @@ POST /state/ obsługuje akcje grow, fly, collect i buy. GET /state/ zwraca stan 
 .venv/bin/python manage.py test
 ```
 
+## Symulacja giełdy
+
+Lokalnie możesz dodać przykładowe oferty kupna i sprzedaży oraz historię transakcji z ostatnich dni:
+
+```sh
+.venv/bin/python manage.py seed_market
+```
+
+Polecenie można uruchomić ponownie bez tworzenia duplikatów. Tworzy wyłącznie nieaktywne konta symulacyjne; zajęte nazwy użytkowników powodują bezpieczne przerwanie. Przykładowa historia pojawia się w siedmiodniowym wykresie i z czasem z niego wypada.
+
 Konfiguracja służy do pracy lokalnej. Przed publicznym wdrożeniem ustaw prywatny SECRET_KEY, DEBUG=False, domeny, HTTPS i obsługę plików statycznych. Dla wielu procesów zastąp warstwę kanałów w pamięci współdzielonym backendem, np. Redis.
 
 ## Smocza Dolina
@@ -42,3 +52,7 @@ W `game/genetics.py` znajdują się tabele szans, premia za tier, etapy ujawnian
 Bazowe statystyki wypraw i walki zyskują 5% za każdy tier. Wzrost, treningi i efekty cech są doliczane osobno. Dziedziczeniu podlegają surowe wartości z bazy. Gra zapisuje wynik przy tworzeniu jaja, a podczas inkubacji i wzrostu zmienia etap tego samego rekordu.
 
 Formularz pobiera z `/state/` numer próby `breeding_id`. Przy ponowieniu wyślij ten sam numer, rodziców i imię. Serwer zwróci istniejący wynik. Nowy numer oznacza kolejne jajo.
+
+Nowe losowe jaja mają bazowe statystyki wypraw 1–15: suma rzutów 1–8 i 0–7 daje najczęściej 8 (12,5%), a najrzadziej 1 i 15 (po 1,5625%). Potomstwo dziedziczy każdą bazową statystykę wypraw i areny niezależnie od losowego rodzica, z mutacją −1/0/+1 (25%/50%/25%). Wyprawy są ograniczone do 1–15, baza areny ma minimum 0. Trening rodziców nie jest dziedziczony. Dotychczasowe smoki zachowują swoje wartości.
+
+Trening areny nie ma limitu poziomu. Po pierwszych dziesięciu poziomach koszt rośnie o 500 złota za każdy kolejny punkt. Bazowe wartości areny są zapisane osobno od treningu; brak wpisu oznacza standardową wartość początkową danej umiejętności.

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="a" cx="0" cy="0" r="1" gradientTransform="matrix(0 61 -61 0 64 64)" gradientUnits="userSpaceOnUse"><stop stop-color="#325a69"/><stop offset="1" stop-color="#172734"/></radialGradient>
+    <linearGradient id="b" x1="39" x2="87" y1="20" y2="107" gradientUnits="userSpaceOnUse"><stop stop-color="#f2ffff"/><stop offset=".36" stop-color="#80d6e5"/><stop offset="1" stop-color="#4773c2"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="59" fill="url(#a)" stroke="#8ddbe5" stroke-opacity=".55" stroke-width="2"/>
+  <path d="m63 15 19 24 14 32-31 43-34-40 12-35 20-24Z" fill="url(#b)" stroke="#d7fbff" stroke-width="3"/>
+  <path d="m63 15 2 99 31-43-14-32-19-24Zm0 0-20 24 22 17-34 18m34-18 17-17M65 56l17 48" stroke="#e9ffff" stroke-opacity=".72" stroke-width="2"/>
+  <path d="m45 34 8-11m30 17 9 23M40 79l16 21" stroke="#fff" stroke-linecap="round" stroke-width="4"/><path d="m25 40 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#c7f7ff"/><circle cx="99" cy="87" r="3" fill="#d6fbff"/>
+</svg>

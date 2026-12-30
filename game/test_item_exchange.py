@@ -4,8 +4,11 @@ from unittest.mock import patch
 
 from django.test import TestCase
 from django.contrib.auth.models import User
+from django.core.management import call_command, CommandError
+from io import StringIO
 from django.utils import timezone
 from .models import Keeper, Dragon, Auction, ItemOrder, ItemOrderEvent, GoldEntry
+from .rules import MARKET
 
 
 class ItemExchangeTests(TestCase):
@@ -102,6 +105,7 @@ class ItemExchangeTests(TestCase):
         self.assertEqual(cheapest.remaining, 1)
         self.assertEqual(ItemOrderEvent.objects.filter(order=cheapest, kind='filled').count(), 1)
 
+
     def test_item_market_shows_offer_counts_and_seven_day_weighted_averages(self):
         now = timezone.now()
         ItemOrder.objects.create(owner=self.owner, side='sell', item='Rubin', price=30,
@@ -173,6 +177,74 @@ class ItemExchangeTests(TestCase):
         with patch('game.views.timezone.now', return_value=auction.ends):
             self.act(self.buyer, 'bid', 400, auction=auction.pk)
 
+
+class SeedMarketTests(TestCase):
+    def seed(self):
+        call_command('seed_market', stdout=StringIO())
+
+    def test_seed_market_creates_offers_and_recent_trade_history_for_every_item(self):
+        self.seed()
+
+        for item in MARKET:
+            orders = ItemOrder.objects.filter(item=item, cancelled=False, remaining__gt=0)
+            self.assertEqual(orders.filter(side='buy').count(), 2)
+            self.assertEqual(orders.filter(side='sell').count(), 2)
+            self.assertEqual(ItemOrderEvent.objects.filter(
+                order__item=item, kind='filled', occurred__gte=timezone.now()-timedelta(days=7)
+            ).count(), 6)
+
+        simulated_users = User.objects.filter(username__startswith='symulacja_gieldy_')
+        self.assertEqual(simulated_users.count(), 4)
+        self.assertTrue(all(not user.is_active and not user.has_usable_password()
+                            for user in simulated_users))
+
+    def test_seed_market_is_idempotent(self):
+        self.seed()
+        counts = (User.objects.count(), ItemOrder.objects.count(), ItemOrderEvent.objects.count())
+
+        self.seed()
+
+        self.assertEqual((User.objects.count(), ItemOrder.objects.count(),
+                          ItemOrderEvent.objects.count()), counts)
+
+    def test_seed_market_aborts_without_changes_on_username_collision(self):
+        User.objects.create_user('symulacja_gieldy_kupujacy_1')
+
+        with self.assertRaises(CommandError):
+            self.seed()
+
+        self.assertEqual(User.objects.count(), 1)
+        self.assertFalse(Keeper.objects.exists())
+        self.assertFalse(ItemOrder.objects.exists())
+
+    def test_player_can_buy_and_fill_a_simulated_offer(self):
+        self.seed()
+        player = Keeper.objects.create(
+            user=User.objects.create_user('market_player'), gold=5_000,
+            inventory={'Żywica': 1})
+
+        self.client.force_login(player.user)
+        sell_order = ItemOrder.objects.filter(
+            item='Żywica', side='sell', cancelled=False, remaining__gt=0
+        ).order_by('price', 'pk').first()
+        response = self.client.post('/state/', {
+            'action': 'item_buy', 'item': 'Żywica', 'order': sell_order.pk,
+            'quantity': 1, 'token': '81a0ff92-23cb-4e8d-ae2d-2f712e153caf',
+        })
+        self.assertEqual(response.status_code, 200, response.content[:200])
+
+        buy_order = ItemOrder.objects.filter(
+            item='Żywica', side='buy', cancelled=False, remaining__gt=0
+        ).order_by('-price', 'pk').first()
+        response = self.client.post('/state/', {
+            'action': 'item_fill', 'order': buy_order.pk, 'quantity': 1,
+            'token': '564efb72-54bd-4eba-83c4-3cdd26a5f2e5',
+        })
+        self.assertEqual(response.status_code, 200, response.content[:200])
+
+        player.refresh_from_db()
+        self.assertEqual(player.inventory['Żywica'], 1)
+        self.assertGreater(player.gold, 5_000 - sell_order.price)
 
 
 from concurrent.futures import ThreadPoolExecutor

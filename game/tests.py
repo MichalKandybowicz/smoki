@@ -157,7 +157,10 @@ class Gameplay(TestCase):
         child = Dragon.objects.get(pk=result['selected'])
         self.assertEqual((child.stage, child.mother, child.father), (0, mother, father))
         for field in ['element', 'strength', 'speed', 'luck', 'defense', 'stamina']:
-            self.assertIn(getattr(child, field), [getattr(mother, field), getattr(father, field)])
+            possible = [getattr(mother, field), getattr(father, field)]
+            if field != 'element':
+                possible = [max(1, min(15, value + delta)) for value in possible for delta in (-1, 0, 1)]
+            self.assertIn(getattr(child, field), possible)
         self.assertEqual(self.act('breed', **pair).status_code, 200)
 
     def test_perks(self):
@@ -260,14 +263,18 @@ class Gameplay(TestCase):
         self.assertEqual(result['knowledge']['las'], 5)
         self.assertEqual(result['dragons'][0]['routes'][0]['gold'], (base*105+50)//100)
 
-    def test_market(self):
+    def test_merchant_sale_is_unavailable(self):
         Keeper.objects.update(inventory={'Rubin': 1, 'Perła': 2})
-        self.assertEqual(self.act('sell', item='Fałszywy').status_code, 400)
-        result = self.act('sell', item='Rubin', price=9999).json()
-        self.assertEqual(result['gold'], 40)
-        self.assertEqual(result['inventory'], {'Perła': 2})
-        self.assertEqual(self.act('sell', item='Rubin').status_code, 400)
-        self.assertEqual(Keeper.objects.get().gold, 40)
+        before = Keeper.objects.get().gold
+        for data in ({}, {'token': str(uuid4())}):
+            response = self.client.post('/state/', {
+                'action': 'sell', 'item': 'Rubin', 'id': self.d.pk, **data,
+            })
+            self.assertEqual(response.status_code, 400)
+        keeper = Keeper.objects.get()
+        self.assertEqual(keeper.gold, before)
+        self.assertEqual(keeper.inventory, {'Rubin': 1, 'Perła': 2})
+        self.assertNotContains(self.client.get('/'), 'merchantSales')
 
     def test_combat_training(self):
         self.assertEqual(self.act('train', skill='attack').status_code, 400)
@@ -287,8 +294,8 @@ class Gameplay(TestCase):
                 value = d['combat'][skill]
                 self.assertEqual(d['routes'], before['routes'])
                 self.assertEqual(d['max_hp'], before['max_hp'])
-            self.assertEqual(self.act('train', skill=skill).status_code, 400)
         self.assertEqual(Keeper.objects.get().gold, 0)
+        self.assertEqual(self.act('train', skill='attack').status_code, 400)
         self.act('grow')
         self.finish()
         grown = self.act('grow').json()['dragons'][0]

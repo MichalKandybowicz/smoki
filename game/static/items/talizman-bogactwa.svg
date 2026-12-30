@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="a" cx="0" cy="0" r="1" gradientTransform="matrix(0 61 -61 0 64 64)" gradientUnits="userSpaceOnUse"><stop stop-color="#624b2d"/><stop offset="1" stop-color="#25232a"/></radialGradient>
+    <linearGradient id="b" x1="39" x2="90" y1="26" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#fff2b0"/><stop offset=".4" stop-color="#eac05e"/><stop offset="1" stop-color="#a95e2d"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="59" fill="url(#a)" stroke="#d2aa68" stroke-opacity=".65" stroke-width="2"/>
+  <path d="M51 24c0-9 6-15 13-15s13 6 13 15v6H51v-6Z" stroke="#f6d990" stroke-width="4"/><circle cx="64" cy="68" r="36" fill="url(#b)" stroke="#ffedb0" stroke-width="4"/>
+  <circle cx="64" cy="68" r="27" stroke="#93552c" stroke-opacity=".8" stroke-width="2"/>
+  <path d="M73 49c-4-5-13-5-17 0-4 5-1 10 8 13s12 8 8 13c-4 5-13 5-17 0m9-32v48" stroke="#6e422b" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <path d="m36 33 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Zm56 51 2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z" fill="#fff0a8"/><circle cx="42" cy="87" r="3" fill="#fff1b7"/>
+</svg>

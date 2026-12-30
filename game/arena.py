@@ -43,18 +43,26 @@ def gains(skill):
 TRAINING_GAINS = {key: gains(key) for key in SKILLS}
 
 
+def training_cost(level):
+    return TRAINING[level] if level < len(TRAINING) else TRAINING[-1] + 500 * (level - len(TRAINING) + 1)
+
+
+def training_gain(skill, level):
+    return SKILLS[skill][2] if level < 3 else ADVANCED_GAINS.get(skill, SKILLS[skill][2])
+
+
 def combat_stats(d):
-    return {key: round(scaled(base, d.tier) + sum(TRAINING_GAINS[key][:d.combat.get(key, 0)]), 2)
-            for key, (_, base, _, _) in SKILLS.items()}
+    return {key: round(scaled(d.combat_base.get(key, base), d.tier)
+                       + min(d.combat.get(key, 0), 3) * gain
+                       + max(0, d.combat.get(key, 0) - 3) * training_gain(key, 3), 2)
+            for key, (_, base, gain, _) in SKILLS.items()}
 
 
 def train(d, keeper, skill):
     if skill not in SKILLS or d.ready or not d.stage:
         raise ValueError('Wybierz wolnego smoka i rodzaj treningu.')
     level = d.combat.get(skill, 0)
-    if level >= len(TRAINING):
-        raise ValueError('Osiągnięto maksymalny poziom tej statystyki.')
-    cost = TRAINING[level]
+    cost = training_cost(level)
     if keeper.gold < cost:
         raise ValueError('Brakuje złota na trening.')
     keeper.gold -= cost

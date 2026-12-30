@@ -21,7 +21,7 @@ from django.conf import settings
 from .item_exchange import ACTIONS, trade_items, item_board, item_market_data
 from .exchange import trade, board, slot_price
 from .models import Operation, GoldEntry
-from .rules import MARKET, RECIPES, PRICE, describe, play, region_knowledge, KNOWLEDGE_STEP
+from .rules import HATCHERY_PRICES, MARKET, RECIPES, PRICE, describe, play, region_knowledge, KNOWLEDGE_STEP
 
 
 def register(request):
@@ -55,7 +55,7 @@ def state(request):
                 trades = {'list', 'bid', 'payout', 'claim'} | ACTIONS
                 token = request.POST.get('token')
                 fresh = True
-                if token or action in trades | {'buy', 'expand', 'sell', 'train'}:
+                if token or action in trades | {'buy', 'expand', 'expand_hatchery', 'train'}:
                     try:
                         key = UUID(token or '')
                     except ValueError:
@@ -92,6 +92,7 @@ def state(request):
         async_to_sync(get_channel_layer().group_send)(
             'exchange' if action in trades and fresh else f'keeper.{request.user.pk}', {'type': 'changed'})
     return JsonResponse(dict(now=now.timestamp(), notifications=notifications, gold=keeper.gold, price=PRICE,
+                             hatchery_slots=keeper.hatchery_slots, hatchery_price=HATCHERY_PRICES[keeper.hatchery_slots-2] if keeper.hatchery_slots < 6 else None,
                              genetics=breeding_config(), breeding_id=keeper.breeding_sequence,
                              knowledge=knowledge, knowledge_step=KNOWLEDGE_STEP,
                              capacity=keeper.capacity, slot_price=slot_price(keeper), auctions=auctions, auction_fee=settings.AUCTION_FEE, auction_hours=settings.AUCTION_HOURS, commission=settings.AUCTION_COMMISSION_PERCENT,

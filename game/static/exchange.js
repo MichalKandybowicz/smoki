@@ -83,40 +83,7 @@ function dragonCard(d, count) {
   hp.textContent = 'HP '+d.hp+' / '+d.max_hp+' · '+d.fame+' ★'
   const quality = state.genetics.tiers[d.tier]
   card.title = 'T'+d.tier+' · '+quality.name
-  const expeditionTotal = ['strength','speed','luck','defense','stamina']
-    .reduce((sum,key)=>sum+d[key],0)
-  const combatTotal = Object.values(d.combat).reduce((sum,value)=>sum+value,0)
-  const stats = document.createElement('table')
-  stats.className = 'cardTotals'
-  stats.title = 'Wyprawy uwzględniają tier, wiek i aktywne perki statystyk. Walka uwzględnia tier i trening. Suma walki obejmuje HP i wartości procentowe.'
-  const head = document.createElement('thead')
-  const labels = document.createElement('tr')
-  for (const label of ['Suma','Baza','Z bonusami']) {
-    const cell = document.createElement('th')
-    cell.scope = 'col'
-    cell.textContent = label
-    labels.append(cell)
-  }
-  head.append(labels)
-  const body = document.createElement('tbody')
-  const sum = values=>Object.values(values).reduce((total,value)=>total+value,0)
-  for (const [label,base,total] of [
-    ['Wyprawy',sum(d.base_attributes),expeditionTotal],
-    ['Walka',sum(d.base_combat),combatTotal]
-  ]) {
-    const row = document.createElement('tr')
-    const name = document.createElement('th')
-    name.scope = 'row'
-    name.textContent = label
-    row.append(name)
-    for (const value of [base,total]) {
-      const cell = document.createElement('td')
-      cell.textContent = numberPL(value)
-      row.append(cell)
-    }
-    body.append(row)
-  }
-  stats.append(head,body)
+  const stats = statTotals(d)
   const status = document.createElement('small')
   status.dataset.dragonStatus = d.id
   status.textContent = d.listed ? 'Na giełdzie' : rosterStatus(d,time())
@@ -248,10 +215,7 @@ function renderItemExchange() {
     const market = state.item_market[item]
     const card = document.createElement('article')
     card.className = 'itemCard'
-    const icon = document.createElement('span')
-    icon.className = 'itemGem'
-    icon.setAttribute('aria-hidden','true')
-    icon.textContent = '◇'
+    const icon = itemIcon(item,'itemGem')
     const title = document.createElement('h3')
     title.textContent = item
     const inventory = document.createElement('span')
@@ -281,6 +245,18 @@ function priceSummary(label,price,count) {
   return row
 }
 
+function quantitySummary(label,orders,side) {
+  const row = document.createElement('div')
+  const caption = document.createElement('span')
+  caption.textContent = label
+  const value = document.createElement('strong')
+  const quantity = orders.filter(order=>order.side===side)
+    .reduce((total,order)=>total+order.remaining,0)
+  value.textContent = numberPL(quantity)+' szt.'
+  row.append(caption,value)
+  return row
+}
+
 function offerCount(count) {
   const mod100 = count%100, mod10 = count%10
   const noun = count===1 ? 'oferta' : mod10>=2 && mod10<=4 && !(mod100>=12 && mod100<=14) ? 'oferty' : 'ofert'
@@ -302,12 +278,13 @@ function renderItemDetails() {
   const drafts = new Map([...$('#itemOffers').querySelectorAll('input[data-order]')]
     .map(field=>[field.dataset.order,field.value]))
   const market = state.item_market[item]
+  $('#itemDetailArtwork').replaceChildren(itemIcon(item,'itemDetailIcon'))
   $('#itemDetailName').textContent = item
   $('#itemDetailInventory').textContent = 'W magazynie · '+numberPL(state.inventory[item]||0)+' szt.'
-  $('#itemDetailSummary').replaceChildren(
-    priceSummary('Oferty sprzedaży',market.best_sell,market.sell_count),
-    priceSummary('Oferty kupna',market.best_buy,market.buy_count))
   const active = state.item_orders.filter(order=>order.item===item && order.active)
+  $('#itemDetailSummary').replaceChildren(
+    quantitySummary('Łącznie na sprzedaż',active,'sell'),
+    quantitySummary('Łączne zapotrzebowanie na zakup',active,'buy'))
   const sells = active.filter(order=>order.side==='sell' && !order.mine)
     .sort((a,b)=>a.price-b.price || a.id-b.id)
   const buys = active.filter(order=>order.side==='buy' && !order.mine)
@@ -337,7 +314,7 @@ function orderGroup(title,orders,side,drafts=new Map()) {
     const price = document.createElement('strong')
     price.textContent = numberPL(order.price)+' ◉ / szt.'
     const amount = document.createElement('span')
-    amount.textContent = numberPL(order.remaining)+' szt. · '+order.owner
+    amount.textContent = numberPL(order.remaining)+' szt.'
     row.append(price,amount)
     if (side==='sell' && index===0) {
       const quantity = quantityInput(order,'Kupowana ilość',drafts)
@@ -350,7 +327,7 @@ function orderGroup(title,orders,side,drafts=new Map()) {
     } else if (side==='buy' && index===0) {
       const quantity = quantityInput(order,'Sprzedawana ilość',drafts)
       quantity.max = Math.min(order.remaining,state.inventory[order.item]||0)
-      const sell = control('Sprzedaj po najlepszej cenie',()=>{
+      const sell = control('Sprzedaj',()=>{
         if (quantity.value && quantity.reportValidity())
           sync({action:'item_fill',order:order.id,quantity:quantity.value})
       },!Number(quantity.max))
@@ -402,4 +379,42 @@ function renderItemHistory(history) {
     column.append(value,bar,date)
     chart.append(column)
   }
+}
+
+function statTotals(d, baseOnly=false) {
+  const expeditionTotal = ['strength','speed','luck','defense','stamina']
+    .reduce((sum,key)=>sum+d[key],0)
+  const combatTotal = Object.values(d.combat).reduce((sum,value)=>sum+value,0)
+  const stats = document.createElement('table')
+  stats.className = 'cardTotals'
+  stats.title = baseOnly ? 'Suma bazowych statystyk bez bonusów. Suma walki obejmuje HP i wartości procentowe.' : 'Wyprawy uwzględniają tier, wiek i aktywne perki statystyk. Walka uwzględnia tier i trening. Suma walki obejmuje HP i wartości procentowe.'
+  const head = document.createElement('thead')
+  const labels = document.createElement('tr')
+  for (const label of (baseOnly ? ['Suma','Baza'] : ['Suma','Baza','Z bonusami'])) {
+    const cell = document.createElement('th')
+    cell.scope = 'col'
+    cell.textContent = label
+    labels.append(cell)
+  }
+  head.append(labels)
+  const body = document.createElement('tbody')
+  const sum = values=>Object.values(values).reduce((total,value)=>total+value,0)
+  for (const [label,base,total] of [
+    ['Wyprawy',sum(d.base_attributes),expeditionTotal],
+    ['Walka',sum(d.base_combat),combatTotal]
+  ]) {
+    const row = document.createElement('tr')
+    const name = document.createElement('th')
+    name.scope = 'row'
+    name.textContent = label
+    row.append(name)
+    for (const value of (baseOnly ? [base] : [base,total])) {
+      const cell = document.createElement('td')
+      cell.textContent = numberPL(value)
+      row.append(cell)
+    }
+    body.append(row)
+  }
+  stats.append(head,body)
+  return stats
 }

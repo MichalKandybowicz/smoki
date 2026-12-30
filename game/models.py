@@ -11,6 +11,7 @@ from . import genetics
 class Keeper(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     breeding_sequence = models.PositiveBigIntegerField(default=1)
+    hatchery_slots = models.PositiveSmallIntegerField(default=2)
     capacity = models.PositiveIntegerField(default=8)
     gold = models.PositiveIntegerField(default=0)
     inventory = models.JSONField(default=dict)
@@ -43,6 +44,7 @@ class Dragon(models.Model):
     perk_ids = models.JSONField(default=genetics.initial_perks, editable=False)
     strength = models.PositiveSmallIntegerField()
     combat = models.JSONField(default=dict)
+    combat_base = models.JSONField(default=dict)
     fame = models.PositiveIntegerField(default=0, db_index=True)
     next_attack = models.DateTimeField(null=True)
     speed = models.PositiveSmallIntegerField()
@@ -93,21 +95,32 @@ class Dragon(models.Model):
         return cls.objects.create(
             keeper=keeper, name=name, sex=sex or random_sex(),
             element=random.choice(['Ogień', 'Lód', 'Las']),
-            strength=random.randint(3, 10), speed=random.randint(3, 10),
-            luck=random.randint(3, 10),
-            defense=random.randint(3, 10), stamina=random.randint(3, 10),
+            strength=random.randint(1, 8) + random.randint(0, 7), speed=random.randint(1, 8) + random.randint(0, 7),
+            luck=random.randint(1, 8) + random.randint(0, 7),
+            defense=random.randint(1, 8) + random.randint(0, 7), stamina=random.randint(1, 8) + random.randint(0, 7),
         )
 
     @classmethod
     def offspring(cls, keeper, name, mother, father, breeding_id):
+        from .arena import SKILLS
+
+        combat_base = {
+            key: max(0, random.choice([mother.combat_base.get(key, base),
+                                       father.combat_base.get(key, base)])
+                     + random.choice([-1, 0, 0, 1]))
+            for key, (_, base, _, _) in SKILLS.items()
+        }
         genes = {
-            field: random.choice([getattr(mother, field), getattr(father, field)])
+            field: (random.choice([mother.element, father.element]) if field == 'element' else
+                    max(1, min(15, random.choice([getattr(mother, field), getattr(father, field)])
+                               + random.choice([-1, 0, 0, 1]))))
             for field in genetics.GENES
         }
         return cls.objects.create(
             keeper=keeper, name=name, mother=mother, father=father, breeding_id=breeding_id,
             tier=genetics.inherit_tier(mother.tier, father.tier),
-            perk_ids=genetics.inherit_perks(mother.perk_ids, father.perk_ids), **genes,
+            perk_ids=genetics.inherit_perks(mother.perk_ids, father.perk_ids),
+            combat_base=combat_base, **genes,
         )
 
 

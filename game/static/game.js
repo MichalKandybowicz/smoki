@@ -2,6 +2,30 @@ let state, current, dragon, offset, toastTimer, socket, busy = false
 const time = () => Date.now()/1000 + offset
 const duration = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0')
 
+const ITEM_ART = new Map([
+  ['Żywica','zywica.svg'],
+  ['Bursztyn','bursztyn.svg'],
+  ['Kryształ','krysztal.svg'],
+  ['Perła','perla.svg'],
+  ['Obsydian','obsydian.svg'],
+  ['Rubin','rubin.svg'],
+  ['Balsam leśny','balsam-lesny.svg'],
+  ['Esencja wzrostu','esencja-wzrostu.svg'],
+  ['Talizman bogactwa','talizman-bogactwa.svg']
+])
+function itemIcon(name,className='itemIcon') {
+  const filename = ITEM_ART.get(name)
+  const icon = document.createElement(filename?'img':'span')
+  icon.className = className
+  icon.setAttribute('aria-hidden','true')
+  if (filename) {
+    icon.src = '/static/items/'+filename
+    icon.alt = ''
+    icon.loading = 'lazy'
+  } else icon.textContent = '◇'
+  return icon
+}
+
 let reportRequest = 0
 async function showReports(page=1) {
   const request = ++reportRequest
@@ -227,6 +251,7 @@ function workshop() {
   $('#recipes').replaceChildren(...Object.entries(state.recipes).map(([key,recipe])=>{
     const card = document.createElement('article')
     card.innerHTML = '<h3></h3><p></p><ul></ul><button>Wytwórz i użyj</button><em></em>'
+    card.prepend(itemIcon(recipe.name,'recipeIcon'))
     card.querySelector('h3').textContent = recipe.name
     card.querySelector('p').textContent = recipe.effect
     let missing = false
@@ -234,7 +259,10 @@ function workshop() {
       const row = document.createElement('li')
       const amount = state.inventory[item] || 0
       const place = subject.routes.find(r=>r.item===item)
-      row.textContent = item+' '+amount+'/1 · '+place.name
+      row.append(itemIcon(item,'ingredientIcon'))
+      const label = document.createElement('span')
+      label.textContent = item+' '+amount+'/1 · '+place.name
+      row.append(label)
       if (!amount) { missing=true; row.className='missing' }
       card.querySelector('ul').append(row)
     }
@@ -300,8 +328,8 @@ function trainingInfo(id) {
     for (const skill of skills) {
       const [name,,,info] = state.skills[skill]
       const level = d.levels[skill] || 0
-      const cost = state.training[level]
-      const gain = state.gains[skill][level]
+      const cost = d.training_options[skill].cost
+      const gain = d.training_options[skill].gain
       const row = document.createElement('div')
       row.className='lesson'
       row.innerHTML='<b></b><span></span><em></em><div><label></label><progress></progress></div><button></button>'
@@ -310,12 +338,12 @@ function trainingInfo(id) {
       row.querySelector('span').textContent = combatValue(skill,value)+(cost?' → '+combatValue(skill,value+gain):'')
       row.querySelector('em').textContent = info
       const meter = row.querySelector('progress')
-      meter.max = state.training.length
+      meter.max = level + 1
       meter.value = level
       meter.id = 'level-'+skill
       const label = row.querySelector('label')
       label.htmlFor = meter.id
-      label.textContent = 'Poz. '+level+'/'+meter.max
+      label.textContent = 'Punkty treningu: '+level
       const button = row.querySelector('button')
       button.disabled = !!reason || !cost || state.gold<cost
       button.textContent = cost ? 'Trenuj · '+numberPL(cost)+' ◉' : 'Maksimum'
@@ -341,24 +369,15 @@ function arenaSummary() {
 
 function village() {
   $('#trainerSummary').textContent = 'Trening od '+state.training[0]+' złota'
-  const value = Object.entries(state.market).reduce((sum,[item,price])=>sum+price*(state.inventory[item]||0),0)
-  $('#marketSummary').textContent = 'Wartość zapasów: '+value+' złota'
+  const count = Object.values(state.inventory).reduce((sum,quantity)=>sum+quantity,0)
+  $('#marketSummary').textContent = 'Surowce w magazynie: '+count
   const recipes = Object.values(state.recipes)
   const ready = recipes.filter(r=>r.items.every(item=>state.inventory[item]>0))
   $('#smithSummary').textContent = 'Składniki na receptury: '+ready.length+' / '+recipes.length
   $('#starter').hidden = !!state.active.length || !state.dragons.some(d=>d.stored)
   trainingInfo(Number($('#trainee').value))
   arenaInfo()
-  $('#offers').replaceChildren(...Object.entries(state.market).map(([item,price])=>{
-    const row = document.createElement('div')
-    const count = state.inventory[item] || 0
-    const button = document.createElement('button')
-    button.disabled = !count
-    button.textContent = 'Sprzedaj · '+price+' ◉'
-    button.onclick = () => sync({action:'sell',item})
-    row.append(item+' × '+count,button)
-    return row
-  }))
+
 }
 
 function profileStats(d) {
@@ -405,7 +424,7 @@ function profileStats(d) {
     const row = statRow(name,combatValue(skill,d.combat[skill]),effects[skill])
     const level = d.levels[skill] || 0
     const training = document.createElement('span')
-    training.textContent = 'Trening '+level+'/'+state.training.length
+    training.textContent = 'Punkty treningu: '+level
     training.title = 'Poziom treningu'
     training.setAttribute('aria-label',training.textContent)
     row.append(training)
@@ -424,6 +443,22 @@ function statRow(name,value,effect) {
   return row
 }
 
+function renderInventory() {
+  const items = $('#items')
+  const inventory = Object.entries(state.inventory)
+  items.className = 'inventoryItems'+(inventory.length?'':' empty')
+  if (!inventory.length) {
+    items.textContent = 'Pusto. Wyślij smoka po pierwsze łupy.'
+    return
+  }
+  items.replaceChildren(...inventory.map(([name,amount])=>{
+    const entry = document.createElement('span')
+    entry.className = 'inventoryItem'
+    entry.append(itemIcon(name,'inventoryIcon'),document.createTextNode(name+' × '+amount))
+    return entry
+  }))
+}
+
 function render() {
   if (dragon?.id!==current) $('#profile').open=false
   dragon = state.dragons.find(d => d.id === current)
@@ -434,6 +469,7 @@ function render() {
   family()
   renderExchange()
   renderNest()
+  renderInventory()
   if (!d) { profile.close(); $('#itineraries').replaceChildren(); $('#flights').replaceChildren(); workshop(); return }
   preview(d)
   workshop()
@@ -455,7 +491,6 @@ function render() {
   rest.hidden = !d.team || !d.stage || !!d.ready || d.hp===d.max_hp
   rest.textContent = 'Odpocznij · '+duration(d.rest_seconds)
   rest.onclick = () => sync({action:'rest',id:d.id})
-  $('#items').textContent = Object.entries(state.inventory).map(([k,v])=>k+' × '+v).join('   ·   ') || 'Pusto. Wyślij smoka po pierwsze łupy.'
   expeditions()
   tick()
 }
@@ -481,6 +516,11 @@ function tick() {
     nextDeadline = time() + 10
     sync()
   }
+  document.querySelectorAll('[data-hatchery-ready]').forEach(button=>{
+    const left = Math.max(0, Math.ceil(Number(button.dataset.hatcheryReady)-time()))
+    button.disabled = left > 0
+    button.textContent = left ? 'Inkubacja · '+duration(left) : 'Zakończ wyklucie'
+  })
   if (!dragon) return
   const now = time()
   document.querySelectorAll('[data-dragon-status]').forEach(label=>{
@@ -517,6 +557,9 @@ function roster() {
   state.active = state.dragons.filter(d=>!d.stored && !d.listed)
   state.team = state.active.filter(d=>d.stage && d.team)
   const eggs = state.dragons.filter(d=>!d.stage)
+  $('#hatcheryCount').textContent = eggs.filter(d=>d.ready).length+' / '+state.hatchery_slots
+  $('#expandHatchery').textContent = state.hatchery_price === null ? 'Wszystkie miejsca wykupione' : '+ Miejsce · '+state.hatchery_price+' ◉'
+  $('#expandHatchery').disabled = state.hatchery_price === null || state.gold < state.hatchery_price
   $('#capacity').textContent = state.dragons.length + ' / ' + state.capacity
   $('#expand').textContent = '+ Miejsce · '+state.slot_price+' ◉'
   $('#expand').disabled = state.gold < state.slot_price
@@ -544,13 +587,27 @@ function roster() {
       icon.append(egg)
       icon.style.filter = hue(d)
       button.append(icon)
-      if (d.stored) {
-        const info = document.createElement('em')
-        info.textContent = d.element+' · #'+d.id
-        details.append(info,qualityBadge(d.tier),geneList(d))
+      button.classList.add('eggCardProfile')
+      const info = document.createElement('em')
+      info.textContent = d.element+' · T'+d.tier+' · #'+d.id
+      const stats = document.createElement('span')
+      stats.className = 'eggBaseStats'
+      const heading = document.createElement('span')
+      heading.className = 'eggStatsHeading'
+      heading.textContent = 'Statystyki bazowe'
+      stats.append(heading)
+      for (const [label,values] of [['Wyprawy',d.base_attributes],['Walka',d.base_combat]]) {
+        const row = document.createElement('span')
+        const title = document.createElement('span')
+        title.textContent = label
+        const value = document.createElement('strong')
+        value.textContent = numberPL(Object.values(values).reduce((sum,value)=>sum+value,0))
+        row.append(title,value)
+        stats.append(row)
       }
+      details.append(info,stats)
     }
-    if (!d.stored) {
+    if (d.stage && !d.stored) {
       const status = document.createElement('em')
       if (d.destination) status.title = d.routes.find(r=>r.key===d.destination)?.name || ''
       details.append(status)
@@ -565,23 +622,51 @@ function roster() {
   $('#roster').replaceChildren(...state.team.map(entry))
   if (!state.team.length) $('#roster').textContent = 'Dodaj smoka w gnieździe, w zakładce Drużyna.'
   $('#teamCount').textContent = state.team.length+' / 6'
+  const incubating = eggs.filter(d=>d.ready)
+  const storedEggs = eggs.filter(d=>!d.ready)
+  $('#hatcheryList').replaceChildren(...incubating.map(d=>{
+    const row = document.createElement('section')
+    const finish = control('Inkubacja',()=>sync({action:'grow',id:d.id}),true)
+    finish.dataset.hatcheryReady = d.ready
+    row.append(entry(d),finish)
+    return row
+  }))
+  for (let i=incubating.length; i<state.hatchery_slots; i++) {
+    const empty = document.createElement('section')
+    empty.className = 'emptyHatcherySlot'
+    empty.textContent = 'Wolne miejsce w wylęgarni'
+    $('#hatcheryList').append(empty)
+  }
   const search = $('#searchEgg')
-  search.hidden = eggs.length<5
+  search.hidden = storedEggs.length<5
   if (search.hidden) search.value=''
   search.oninput = () => {
     const query = search.value.trim().toLocaleLowerCase('pl')
-    const found = eggs.filter(x=>[x.name,x.element,'T'+x.tier,state.genetics.tiers[x.tier].name].join(' ').toLocaleLowerCase('pl').includes(query))
+    const found = storedEggs.filter(x=>[x.name,x.element,'T'+x.tier,state.genetics.tiers[x.tier].name].join(' ').toLocaleLowerCase('pl').includes(query))
     $('#eggList').replaceChildren(...found.map(d=>{
       const row = document.createElement('section')
       row.append(entry(d))
-      if (d.listed) row.append(' Na giełdzie')
-      else row.append(control('Oddaj opiekunowi',()=>{
+      if (d.listed) {
+        const status = document.createElement('span')
+        status.className = 'eggMarketStatus'
+        status.textContent = 'Na giełdzie'
+        row.append(status)
+      }
+      else row.append(
+        control('Przenieś do wylęgarni',()=>sync({action:'grow',id:d.id}),incubating.length>=state.hatchery_slots),
+        control('Wystaw na aukcji',()=>{
+          location.hash = 'bazar/smoki'
+          $('#listing').elements.id.value = String(d.id)
+          $('#listing').closest('details').open = true
+          $('#listing').elements.price.focus()
+        }),
+        control('Oddaj do hodowli',()=>{
         if (confirm('Oddać bezpłatnie jajo „'+d.name+'”? Nie będzie można go odzyskać.'))
           sync({action:'surrender',id:d.id,confirmed:'yes'})
       }))
       return row
     }))
-    if (!found.length) $('#eggList').textContent = eggs.length?'Brak pasujących jaj.':'Brak jaj. Kup jajo lub wybierz parę w zakładce Rozmnażanie.'
+    if (!found.length) $('#eggList').textContent = storedEggs.length?'Brak pasujących jaj.':'Brak jaj. Kup jajo lub wybierz parę w zakładce Rozmnażanie.'
   }
   search.oninput()
 }
@@ -613,3 +698,5 @@ navigate()
 sync()
 connect()
 setInterval(tick,500)
+
+$('#expandHatchery').onclick = () => sync({action:'expand_hatchery'})
