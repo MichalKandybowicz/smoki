@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block main %}
+<div class="layout"><aside>
+<h2>Drużyna <small id="teamCount"></small></h2>
+<div id="roster"></div>
+</aside><div class="world">
+<div data-view="gniazdo"><h1>Gniazdo</h1><div class="nestCapacity"><a class="eggLink" href="#gniazdo/jaja">Magazyn jaj </a>
+<span>Gniazdo · <b id="capacity"></b></span>
+<button class="ghost" id="expand"></button>
+</div><div id="starter" hidden><span>Twoje jajo czeka w magazynie.</span><button id="firstEgg">Zobacz jajo</button></div>
+<div class="subnav" id="nestTabs"></div><div id="nestList"></div><section id="breedingPanel" hidden>
+<p>Wybierz dwa dorosłe smoki. Jajo trafia do magazynu i zajmuje jedno miejsce.</p>
+<form id="breed">
+<div><label>Matka<select name="mother" required></select></label><div id="motherCard" class="parentCard"></div></div>
+<div><label>Ojciec<select name="father" required></select></label><div id="fatherCard" class="parentCard"></div></div>
+<div id="prediction" hidden><h3>Możliwa jakość jaja</h3><div id="tierOdds"></div><p id="inheritance"></p></div>
+<label>Imię potomka<input name="name" required maxlength="24"></label>
+<button id="createEgg">Utwórz jajo</button></form>
+<p id="availability"></p>
+<button id="seeEggs" class="ghost">Magazyn jaj →</button></section>
+<div id="eggsPanel" hidden><div class="row"><h2>Moje jaja</h2></div>
+<p>Wybierz jajo, by sprawdzić statystyki i rodziców. Każde jajo zajmuje jedno miejsce w gnieździe.</p>
+<input id="searchEgg" type="search" placeholder="Szukaj po imieniu, żywiole lub jakości" aria-label="Szukaj jaj">
+<div id="eggList"></div></div><div id="itemsPanel" hidden>
+<h2>Skarbiec</h2><section id="items"></section>
+<h2>Warsztat</h2>
+<label>Wybierz smoka lub jajo <select id="recipient"></select></label>
+<p>Wytworzenie zużywa po jednej sztuce obu składników i od razu działa na wybranego smoka.</p>
+<div id="recipes"></div></div>
+<details><summary>Zasady hodowli</summary>
+<p>Wybierz jajo z magazynu i rozpocznij inkubację (20 s), a potem wykluj pisklę. Wzrost do młodego smoka trwa minutę, do dorosłego dwie. W trakcie wzrostu smok odpoczywa. Każdy etap po wykluciu daje jedno dodatkowe miejsce na łupy z lotu.</p>
+<p>Koszt HP jest pobierany przy starcie. Każdy punkt obrony zmniejsza go o 1 HP, do minimum 1 HP. Przy 0 HP smok bezpiecznie wraca z łupami. Bezpłatny odpoczynek przywraca całe zdrowie po potwierdzeniu. Czas odpoczynku to 5 sekund plus liczba brakujących HP podzielona przez wytrzymałość i zaokrąglona w górę.</p>
+<p>Jakość zwiększa bazowe statystyki wypraw i walki o 5% za każdy tier. Premie z wieku, treningu i perków są dodawane osobno. Każdy etap rozwoju daje +1 do wszystkich pięciu statystyk i +25 HP. Dodatkowy punkt wytrzymałości daje jeszcze 4 HP, czyli razem +29 HP. Podane statystyki uwzględniają cechę smoka.</p>
+<p>Siła zwiększa ilość złota, szybkość skraca lot, a każdy punkt szczęścia daje 5% szansy na przedmiot w każdym miejscu. Cechy Silny, Chyży i Szczęściarz dodają odpowiednio 3 punkty do jednej z tych statystyk. Zgodny żywioł daje dodatkowo 25% bazowego złota trasy. Podane nagrody zawierają premie. W jaju wszystkie perki są ukryte. Pierwszy odkrywa się po wykluciu, drugi na etapie młodego smoka, a trzeci po osiągnięciu dorosłości.</p></details>
+</div>
+
+<div data-view="dolina" hidden>
+<h1>Smocza Dolina</h1>
+<div class="buildings">
+  <article>
+    <img src="/static/places/city-arena.webp" alt="">
+    <div><h2>Arena</h2><p>Wybierz rywala o podobnej sławie i stocz pojedynek. Każdy smok może atakować raz na godzinę.</p>
+      <div class="buildingActions"><span id="arenaSummary"></span><button id="arenaGate">Wejdź na arenę</button></div>
+    </div>
+  </article>
+  <article>
+    <img src="/static/places/city-trainer.webp" alt="">
+    <div><h2>Trener bojowy</h2><p>Ćwicz zionięcie ogniem, ugryzienie i pazury. Wzmocnij blok, uniki i atrybuty bojowe.</p>
+      <div class="buildingActions"><span id="trainerSummary"></span><button id="trainerGate">Trenuj smoka</button></div>
+    </div>
+  </article>
+  <article>
+    <img src="/static/places/city-market.webp" alt="">
+    <div><h2>Wielki Bazar</h2><p>Sprzedaj surowce z wypraw za złoto. Na giełdzie możesz licytować smoki i jaja.</p>
+      <div class="buildingActions"><span id="marketSummary"></span><button id="marketGate">Sprawdź ceny</button></div>
+    </div>
+  </article>
+  <article>
+    <img src="/static/places/city-smith.webp" alt="">
+    <div><h2>Warsztat</h2><p>Połącz surowce w balsam, esencję wzrostu lub talizman bogactwa i użyj ich na wybranym smoku.</p>
+      <div class="buildingActions"><span id="smithSummary"></span><button id="smithGate">Otwórz warsztat</button></div>
+    </div>
+  </article>
+</div>
+
+</div>
+<div data-view="wyprawy" hidden>
+<h1>Wyprawy</h1>
+<p id="knowledgeNote"></p>
+<div id="flights"></div>
+<div id="itineraries"></div>
+</div>
+<dialog id="dispatch" aria-labelledby="dispatchName">
+<form method="dialog" class="modalBar"><small>WYBIERZ SMOKA</small><button aria-label="Zamknij">✕</button></form>
+<h2 id="dispatchName"></h2><p id="dispatchBonus"></p>
+<div id="candidates"></div>
+</dialog>
+<div data-view="ranking" hidden>
+<small>SMOCZA DOLINA</small><h1>Ranking sławy</h1>
+<p>Każdy smok zaczyna od 0 ★. Wyprawy dają 1–3 ★. Na arenie możesz zyskać lub stracić do 11 ★. Smoki z takim samym wynikiem dzielą miejsce.</p>
+<div id="standings"></div></div>
+<div data-view="raporty" hidden>
+<small>HISTORIA WYPRAW</small><h1>Raporty</h1>
+<p>Po odebraniu łupów rozwiń raport, aby sprawdzić szczegóły. Godziny według czasu polskiego.</p>
+<div id="history"></div></div>
+</div>
+{% include 'profile.html' %}
+{% include 'arena.html' %}
+<dialog id="trainer"><form method="dialog" class="modalBar"><button aria-label="Zamknij">✕</button></form>
+<h2>Trener bojowy</h2>
+<p>Trening działa tylko na arenie. Cena zależy od poziomu wybranej umiejętności.</p>
+<label>Wybierz smoka<select id="trainee"></select></label><p id="trainingInfo"></p>
+<details id="priceGuide"><summary>Koszty kolejnych poziomów</summary><div></div></details>
+<div id="trainingList"></div></dialog>
+<div data-view="bazar" hidden>
+<header class="marketHero"><div><small>SMOCZA DOLINA · TARGOWISKO</small><h1>Wielki Bazar</h1>
+<p>Porównuj ceny, kupuj po najlepszej ofercie albo wystawiaj własne surowce.</p></div>
+<button id="marketBack" class="ghost">← Smocza Dolina</button></header>
+<div class="subnav marketTabs"><button id="goodsTab" aria-pressed="true">Giełda przedmiotów</button><button id="exchangeTab" aria-pressed="false">Giełda smoków</button></div>
+<section id="goods" class="goodsMarket">
+<div class="marketSectionHead"><div><small>RYNEK SUROWCÓW</small><h2>Przedmioty</h2></div>
+<p>Najtańsza sprzedaż i najlepsza oferta kupna są widoczne od razu. Wybierz „Więcej”, aby zobaczyć rynek.</p></div>
+<div id="itemOrders" class="itemCards"></div>
+<details class="merchantSales"><summary>Sprzedaż surowców kupcowi</summary><div id="offers"></div></details>
+</section>
+<section id="exchange" class="dragonMarket" hidden><div id="auctionTabs" class="subnav"></div><details class="marketListing"><summary>Wystaw smoka lub jajo</summary><form id="listing"><label>Smok lub jajo<select name="id" required></select></label><label>Cena początkowa<input type="number" name="price" min="1" max="999999999" required></label><button>Wystaw</button><small id="terms"></small></form></details>
+<div class="marketFilters" id="auctionFilters">
+<label>Szukaj<input name="search" type="search" placeholder="Imię smoka"></label>
+<label>Rodzaj<select name="kind"><option value="">Wszystkie</option><option value="dragon">Smoki</option><option value="egg">Jaja</option></select></label>
+<label>Jakość<select name="tier"><option value="">Wszystkie</option><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option><option value="4">T4</option><option value="5">T5</option><option value="6">T6</option></select></label>
+<label>Żywioł<select name="element"><option value="">Wszystkie</option><option>Ogień</option><option>Lód</option><option>Las</option></select></label>
+<label>Płeć<select name="sex"><option value="">Wszystkie</option><option value="F">Samica</option><option value="M">Samiec</option></select></label>
+<label>Maks. cena<input name="max" type="number" min="1" placeholder="Bez limitu"></label>
+<label>Sortowanie<select name="sort"><option value="ends">Kończące się</option><option value="price">Najtańsze</option><option value="tier">Najwyższy tier</option></select></label>
+<button type="button" id="resetAuctionFilters" class="ghost">Wyczyść filtry</button>
+</div><p id="auctionCount"></p><div id="auctionRows"></div></section>
+</div>
+<dialog id="itemDetails" class="itemDetails" aria-labelledby="itemDetailName">
+<form method="dialog" class="modalBar"><button aria-label="Zamknij szczegóły przedmiotu">✕</button></form>
+<header class="itemDetailHead"><small>NOTOWANIA PRZEDMIOTU</small><h2 id="itemDetailName"></h2><p id="itemDetailInventory"></p></header>
+<div class="itemDetailStats" id="itemDetailSummary"></div>
+<div class="itemOffers" id="itemOffers"></div>
+<section class="itemHistory"><h3>Historia · średnia cena z 7 dni</h3><div id="itemHistory"></div></section>
+<section class="itemCreate"><h3>Wystaw własną ofertę</h3>
+<p>Oferta kupna rezerwuje złoto, a oferta sprzedaży przedmioty. Częściową ofertę możesz anulować w szczegółach rynku.</p>
+<form id="itemListing" class="marketFilters">
+<input type="hidden" name="item">
+<label>Rodzaj<select name="side"><option value="sell">Sprzedam</option><option value="buy">Kupię</option></select></label>
+<label>Ilość<input name="quantity" type="number" min="1" max="999999999" value="1" required></label>
+<label>Cena za sztukę<input name="price" type="number" min="1" max="999999999" required></label>
+<button>Wystaw ofertę</button>
+</form></section>
+</dialog>
+</div>
+<dialog><form id="egg"><h2>Nowe jajo</h2><label>Imię smoka<input name="name" required maxlength="24"></label>
+<button>Kup jajo</button> <button type="button" class="ghost" onclick="this.closest('dialog').close()">Anuluj</button></form></dialog>
+<dialog id="ancestor"><h2></h2><p></p><form method="dialog"><button>Zamknij</button></form></dialog>
+<output hidden></output><script defer src="/static/genetics.js"></script><script defer src="/static/notifications.js"></script><script defer src="/static/exchange.js"></script><script defer src="/static/game.js"></script><script defer src="/static/arena.js"></script><script defer src="/static/expeditions.js"></script>
+{% endblock %}

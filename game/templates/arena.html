@@ -1,0 +1,40 @@
+<dialog id="arena" aria-labelledby="arenaTitle">
+  <form method="dialog" class="arenaHead">
+    <div><small>SMOCZA DOLINA</small><h2 id="arenaTitle">Arena</h2></div>
+    <button aria-label="Zamknij arenę" autofocus>✕</button>
+  </form>
+  <div class="arenaTabs">
+    <button id="matchesTab" aria-pressed="true" aria-controls="matches">Pojedynek</button>
+    <button id="historyTab" aria-pressed="false" aria-controls="duels">Historia walk</button>
+  </div>
+  <div id="matches">
+    <div class="squad">
+      <h3>Twoje smoki <span id="squadSize"></span></h3>
+      <div id="fighters" role="group" aria-label="Wybierz atakującego"></div>
+    </div>
+    <div class="matchPanel">
+      <div id="selectedFighter">
+        <div class="matchTop"><h3 id="fighterName"></h3><span id="cooldown"></span></div>
+        <div id="arenaInfo"></div>
+      </div>
+      <div class="matchTop">
+        <h3>Rywale <span id="rivalCount"></span></h3>
+        <button id="refreshRivals">↻ Odśwież</button>
+      </div>
+      <div id="rivals" aria-live="polite"></div>
+      <details class="arenaRules"><summary>Zasady pojedynków</summary>
+      <p>Wybierz jednego z pięciu najbliższych sławą rywali. Każdy smok może atakować raz na godzinę. Obrona działa automatycznie, również offline. Nie zużywa ataku ani HP wypraw.</p>
+      <p>W każdej rundzie oba smoki wykonują po jednym ciosie, dopóki jeden nie straci całego HP. O kolejności decyduje inicjatywa i rzut 1–20. Remis rozstrzyga losowanie.</p>
+      <p>Ciosy tworzą cykl. Po zionięciu następuje ugryzienie, potem pazury i znów zionięcie. W ataku wybierasz pierwszy cios. W obronie smok otwiera walkę najlepiej wytrenowanym ciosem. Przy remisie wybiera pierwszy z powyższej listy.</p>
+      <p>Unik anuluje trafienie, ale nie może wystąpić dwa razy z rzędu. Krytyk podwaja obrażenia po odjęciu pancerza. Blok zmniejsza je o połowę, do minimum 1 HP.</p></details>
+    </div>
+  </div>
+  <div id="duels" hidden></div>
+</dialog>
+<dialog id="challenge" aria-labelledby="challengeTitle">
+  <h2 id="challengeTitle">Potwierdź pojedynek</h2>
+  <p id="pair"></p><p id="stakes"></p>
+  <fieldset id="opening"><legend>Pierwszy cios</legend><div></div></fieldset>
+  <p id="sequence"></p><p>Kolejny atak tym smokiem będzie możliwy za godzinę.</p>
+  <form method="dialog" class="row"><button class="ghost" autofocus>Anuluj</button><button id="confirmAttack">Atakuj</button></form>
+</dialog>

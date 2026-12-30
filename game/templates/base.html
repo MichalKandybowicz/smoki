@@ -1,0 +1,33 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/static/drakoria.svg">
+<title>Drakoria · Smocze gniazdo</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gem" cx=".35" cy=".2" r=".8"><stop stop-color="#dffff0"/><stop offset=".26" stop-color="#58e2ca"/><stop offset=".67" stop-color="#167579"/><stop offset="1" stop-color="#102137"/></radialGradient></defs></svg>
+<header class="siteHead">
+  <div class="topbar">
+    <a aria-label="Drakoria" class="brand" href="{% if user.is_authenticated %}/#gniazdo{% else %}/login/{% endif %}"><img width="48" height="48" src="/static/drakoria.svg" alt=""><strong>DRAKORIA</strong></a>
+    {% if user.is_authenticated %}
+    <div class="resources"><b id="gold" title="Złoto"></b>
+      <a id="reportsLink" href="#raporty" aria-label="Raporty z wypraw" title="Raporty z wypraw">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/></svg>
+      </a>
+      {% include 'notifications.html' %}
+    </div>
+    <button id="menuToggle" aria-expanded="false" aria-controls="navigation">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 5H18M2 10H18M2 15H18"/>
+      </svg>Menu
+    </button>
+    <div id="navigation">
+      <nav id="menu" aria-label="Menu gry">
+<a href="#gniazdo">Gniazdo</a><a href="#dolina">Dolina</a><a href="#wyprawy">Wyprawy</a><a href="#ranking">Ranking</a></nav>
+      <form class="account" action="/logout/" method="post">
+        {% csrf_token %}
+        <span title="{{ user.username }}">{{ user.username }}</span>
+        <button class="ghost">Wyloguj</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<main>{% block main %}{% endblock %}</main></body></html>

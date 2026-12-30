@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#293d75"/><stop offset="1" stop-color="#e8ae93"/></linearGradient>
+<linearGradient id="stone"><stop stop-color="#e7bc83"/><stop offset=".6" stop-color="#ad795b"/><stop offset="1" stop-color="#694653"/></linearGradient>
+<linearGradient id="roof" x2=".9" y2=".3"><stop stop-color="#e77745"/><stop offset="1" stop-color="#802e39"/></linearGradient>
+<g id="tree"><ellipse rx="23" ry="7" fill="#192d34" opacity=".45"/><path fill="#183c3a" d="M0-76L-16-37H-9L-22-15H-14L-25 0H25L14-15H22L9-37H16Z"/><path fill="#3c7855" d="M0-76L-16-37L-9-40L-22-15L-12-19L-25 0L0-10Z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H400V218H0Z"/>
+<circle cx="265" cy="99" r="67" fill="#ffdf9a" opacity=".23"/>
+<circle cx="265" cy="99" r="54" fill="#ffe4a8"/>
+<path fill="#293d75" opacity=".72" d="M0 150L94 39 166 128 227 91 277 151 383 49 400 65V230H0Z"/>
+<path fill="#ffddbd" opacity=".7" d="M60 79L94 39 132 86 98 67 91 76 88 60ZM355 76L383 49 400 65V74L383 63Z"/>
+<path fill="#374460" d="M0 117Q198 219 400 123V300H0Z"/>
+<path fill="#d09962" opacity=".65" d="M206 214L266 300H111L190 214Z"/>
+<use href="#tree" x="48" y="185"/><use href="#tree" x="369" y="161"/>
+<g transform="translate(200 210)">
+<ellipse rx="146" ry="33" fill="#192d3a"/>
+<path fill="url(#stone)" d="M-112-85H112V0H-112Z"/>
+<path fill="#342e43" d="M-94-80H94V0H-94Z"/>
+<path fill="#1e3d52" d="M-141-71L-97-128H97L141-71Z"/>
+<path stroke="#eec78d" fill="none" stroke-width="7" d="M-142-72H142M-106-128H106"/>
+<path fill="#824635" d="M-86-73H-71V5H-86ZM71-73H86V5H71Z"/>
+<path stroke="#e1dcc7" stroke-width="9" d="M-42-85L49-8M42-85L-49-8"/>
+<path fill="#28658a" stroke="#f4c767" stroke-width="5" d="M0-102Q22-87 38-92V-62Q36-32 0-17Q-36-32-38-62V-92Q-22-87 0-102Z"/>
+<path fill="#ffda91" d="M0-86L12-62L0-39L-12-62Z"/>
+<g transform="translate(-106 -17)"><circle r="33" fill="#edd49e"/><circle r="24" fill="#963d36"/><circle r="15" fill="#edd49e"/><circle r="7" fill="#963d36"/></g>
+</g>
+<g transform="scale(2)" opacity=".92"><use href="#tree" x="5" y="158"/><use href="#tree" x="204" y="169"/></g>
+<path fill="#102535" opacity=".7" d="M0 248L140 300H0ZM400 230L266 300H400Z"/>
+</svg>

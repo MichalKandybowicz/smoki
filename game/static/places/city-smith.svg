@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#392445"/><stop offset="1" stop-color="#ea814e"/></linearGradient>
+<linearGradient id="stone"><stop stop-color="#e7bc83"/><stop offset=".6" stop-color="#ad795b"/><stop offset="1" stop-color="#694653"/></linearGradient>
+<linearGradient id="roof" x2=".9" y2=".3"><stop stop-color="#e77745"/><stop offset="1" stop-color="#802e39"/></linearGradient>
+<g id="tree"><ellipse rx="23" ry="7" fill="#192d34" opacity=".45"/><path fill="#183c3a" d="M0-76L-16-37H-9L-22-15H-14L-25 0H25L14-15H22L9-37H16Z"/><path fill="#3c7855" d="M0-76L-16-37L-9-40L-22-15L-12-19L-25 0L0-10Z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H400V218H0Z"/>
+<circle cx="265" cy="99" r="67" fill="#ffdf9a" opacity=".23"/>
+<circle cx="265" cy="99" r="54" fill="#ffe4a8"/>
+<path fill="#392445" opacity=".72" d="M0 150L94 39 166 128 227 91 277 151 383 49 400 65V230H0Z"/>
+<path fill="#ffddbd" opacity=".7" d="M60 79L94 39 132 86 98 67 91 76 88 60ZM355 76L383 49 400 65V74L383 63Z"/>
+<path fill="#49323e" d="M0 117Q198 219 400 123V300H0Z"/>
+<path fill="#d09962" opacity=".65" d="M206 214L266 300H111L190 214Z"/>
+<use href="#tree" x="48" y="185"/><use href="#tree" x="369" y="161"/>
+<g transform="translate(200 210)">
+<ellipse rx="136" ry="38" fill="#1d3535"/>
+<path fill="url(#stone)" d="M-105 0V-81H105V0Z"/><path fill="#724a44" d="M35-73V-154H77V-73Z"/>
+<path fill="#e2dbbc" opacity=".55" d="M43-159Q-7-187 63-202T111-234Q186-194 92-184T62-159Z"/>
+<path fill="url(#roof)" d="M-126-73L-54-139H34L123-73Z"/><path fill="#47333b" d="M-44 0V-35A44 44 0 0 1 44-35V0Z"/><path fill="#f67931" d="M-30 0Q-42-17-12-40L-10-19L7-63Q47-26 30 0Z"/><path fill="#ffe28d" d="M-16 0L6-33L14 0Z"/><path fill="#ffce73" d="M-88-54H-64V-25H-88ZM68-54H92V-25H68Z"/>
+</g>
+<g transform="scale(2)" opacity=".92"><use href="#tree" x="5" y="158"/><use href="#tree" x="204" y="169"/></g>
+<path fill="#102535" opacity=".7" d="M0 248L140 300H0ZM400 230L266 300H400Z"/>
+</svg>

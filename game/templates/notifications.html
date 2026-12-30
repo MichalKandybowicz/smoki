@@ -1,0 +1,17 @@
+<button id="bell" popovertarget="inbox" aria-label="Powiadomienia" title="Powiadomienia">
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 10a7 7 0 0 1 14 0c0 4 1 5 2 7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1c1-2 2-3 2-7ZM10 21q2 2 4 0M12 1v2"/>
+  </svg>
+  <span id="unread" hidden></span>
+</button>
+<div id="inbox" popover aria-labelledby="inboxTitle">
+  <div class="inboxHead">
+    <h2 id="inboxTitle">Powiadomienia</h2>
+    <button popovertarget="inbox" popovertargetaction="hide" aria-label="Zamknij powiadomienia">✕</button>
+  </div>
+  <div class="inboxTools">
+    <span id="inboxCount" aria-live="polite"></span>
+    <button id="readAll" hidden>Oznacz wszystkie jako przeczytane</button>
+  </div>
+  <div id="notices"></div>
+</div>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Drakoria</title>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".35" y2="1">
+      <stop stop-color="#fff0b5"/>
+      <stop offset=".52" stop-color="#ffd479"/>
+      <stop offset="1" stop-color="#e79a3f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b1b32"/>
+  <g stroke="url(#gold)" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M17 56Q16 45 24 36L8 42L18 29L6 25L22 21Q14 15 11 6Q23 15 35 14L43 19L46 25L58 30L55 39L48 40L42 36L32 36Q21 46 37 57"/>
+    <path d="M32 43L46 48L51 44" stroke-width="2.8"/>
+  </g>
+  <path fill="#ffe59e" d="M29 20L42 24L39 28L34 27ZM48 32L52 33L50 35ZM39 36L44 37L41 43Z"/>
+</svg>

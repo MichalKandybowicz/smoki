@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#21495b"/><stop offset="1" stop-color="#8bd6b2"/></linearGradient>
+<linearGradient id="stone"><stop stop-color="#e7bc83"/><stop offset=".6" stop-color="#ad795b"/><stop offset="1" stop-color="#694653"/></linearGradient>
+<linearGradient id="roof" x2=".9" y2=".3"><stop stop-color="#e77745"/><stop offset="1" stop-color="#802e39"/></linearGradient>
+<g id="tree"><ellipse rx="23" ry="7" fill="#192d34" opacity=".45"/><path fill="#183c3a" d="M0-76L-16-37H-9L-22-15H-14L-25 0H25L14-15H22L9-37H16Z"/><path fill="#3c7855" d="M0-76L-16-37L-9-40L-22-15L-12-19L-25 0L0-10Z"/></g><g id="tower"><path fill="url(#stone)" d="M-25 0V-78H25V0Z"/><path fill="#543443" d="M-32-66H32V-80H-32Z"/><path fill="url(#roof)" d="M-37-75L0-145L37-75Z"/><path fill="#ffd47d" d="M-6-44Q0-60 6-44V-30H-6Z"/><path d="M0-142V-171" stroke="#573040" stroke-width="4"/><path fill="#e69f45" d="M0-170L39-162L0-153Z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H400V218H0Z"/>
+<circle cx="265" cy="99" r="67" fill="#ffdf9a" opacity=".23"/>
+<circle cx="265" cy="99" r="54" fill="#ffe4a8"/>
+<path fill="#21495b" opacity=".72" d="M0 150L94 39 166 128 227 91 277 151 383 49 400 65V230H0Z"/>
+<path fill="#ffddbd" opacity=".7" d="M60 79L94 39 132 86 98 67 91 76 88 60ZM355 76L383 49 400 65V74L383 63Z"/>
+<path fill="#1e5348" d="M0 117Q198 219 400 123V300H0Z"/>
+<path fill="#d09962" opacity=".65" d="M206 214L266 300H111L190 214Z"/>
+<use href="#tree" x="48" y="185"/><use href="#tree" x="369" y="161"/>
+<g transform="translate(200 210)">
+<ellipse rx="141" ry="38" fill="#1e3434"/><use href="#tower" x="-70"/><use href="#tower" x="70"/>
+<path fill="#79513e" d="M-97-23Q0 24 97-23L67 18H-67Z"/>
+<path fill="#95efce" stroke="#23545b" stroke-width="6" d="M0-104C-25-104-75-13 0-13C75-13 25-104 0-104Z"/><path fill="none" stroke="#ffedac" stroke-width="7" d="M-34-57L-13-41L0-54L13-41L34-57"/>
+</g>
+<g transform="scale(2)" opacity=".92"><use href="#tree" x="5" y="158"/><use href="#tree" x="204" y="169"/></g>
+<path fill="#102535" opacity=".7" d="M0 248L140 300H0ZM400 230L266 300H400Z"/>
+</svg>

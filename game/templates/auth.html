@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block main %}
+<section class="auth"><div class="scene">{% include 'scene.html' %}</div>
+<form method="post">{% csrf_token %}
+<small>SMOCZE GNIAZDO</small>
+<h1>{% if register %}Załóż konto{% else %}Witaj w Drakorii{% endif %}</h1>
+{{ form.non_field_errors }}
+{% for field in form %}<label>{{ field.label }}{{ field }}</label>{{ field.errors }}{% endfor %}
+{% if register %}<p>Użyj co najmniej 8 znaków. Unikaj popularnych haseł, samych cyfr i nazwy gracza.</p>
+<button>Zarejestruj się</button><a href="/login/">Mam już konto</a>
+{% else %}<button>Zaloguj się</button><a href="/register/">Utwórz konto</a>{% endif %}
+</form></section>
+{% endblock %}

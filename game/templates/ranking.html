@@ -1,0 +1,19 @@
+<section class="standings">
+<div class="rankRow"><span>Poz.</span><span>Smok</span><span>Sława</span></div>
+{% for d in page %}
+<div class="rankRow{% if d.keeper.user_id == user.id %} mine{% endif %}">
+<b>{{ d.place }}</b><div>{{ d.name }} #{{ d.pk }}{% if d.keeper.user_id == user.id %} · Twój smok{% endif %}
+<em>{{ d.element }} · {% if d.stage == 1 %}Pisklę{% elif d.stage == 2 %}Młody smok{% else %}Dorosły smok{% endif %}</em></div>
+<b>{{ d.fame }} ★</b>
+</div>
+{% empty %}
+<p>Ranking czeka na pierwszego wyklutego smoka.</p>
+{% endfor %}
+</section>
+{% if page.has_other_pages %}
+<div class="row pager">
+{% if page.has_previous %}<button data-rank="{{ page.previous_page_number }}">Wstecz</button>{% endif %}
+Strona {{ page.number }} z {{ page.paginator.num_pages }}
+{% if page.has_next %}<button data-rank="{{ page.next_page_number }}">Dalej</button>{% endif %}
+</div>
+{% endif %}
