@@ -51,6 +51,14 @@ class StatDevelopmentTests(TestCase):
             self.assertEqual(dragon.combat, {})
         self.assertNotEqual(sum(combat_stats(low).values()), sum(combat_stats(high).values()))
 
+    def test_training_cost_curve(self):
+        from .arena import TRAINING
+        for level, expected in ((0, 1), (1, 1), (2, 2), (9, 7), (10, 8),
+                                (20, 27), (50, 216), (100, 1331), (1000, 1030301)):
+            with self.subTest(level=level):
+                self.assertEqual(training_cost(level), expected)
+        self.assertEqual(TRAINING, [training_cost(n) for n in range(10)])
+
     def test_training_above_ten(self):
         dragon = Dragon.egg(self.keeper, 'Trening')
         dragon.stage = 3

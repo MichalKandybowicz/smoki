@@ -55,6 +55,6 @@ Formularz pobiera z `/state/` numer próby `breeding_id`. Przy ponowieniu wyśli
 
 Nowe losowe jaja mają bazowe statystyki wypraw 1–15: suma rzutów 1–8 i 0–7 daje najczęściej 8 (12,5%), a najrzadziej 1 i 15 (po 1,5625%). Potomstwo dziedziczy każdą bazową statystykę wypraw i areny niezależnie od losowego rodzica, z mutacją −1/0/+1 (25%/50%/25%). Wyprawy są ograniczone do 1–15, baza areny ma minimum 0. Trening rodziców nie jest dziedziczony. Dotychczasowe smoki zachowują swoje wartości.
 
-Trening areny nie ma limitu poziomu. Po pierwszych dziesięciu poziomach koszt rośnie o 500 złota za każdy kolejny punkt. Bazowe wartości areny są zapisane osobno od treningu; brak wpisu oznacza standardową wartość początkową danej umiejętności.
+Trening areny nie ma limitu poziomu. Cena każdego punktu wynosi `round((1 + n / 10) ** 3)` złota, gdzie `n` to liczba już kupionych punktów danej umiejętności smoka. Pierwszy punkt kosztuje 1 złota. Bazowe wartości areny są zapisane osobno od treningu; brak wpisu oznacza standardową wartość początkową danej umiejętności.
 
 Losowe jaja otrzymują również zapisane bazowe statystyki areny: każda jest losowana niezależnie wokół standardowej wartości, z rozkładem trójkątnym i odchyleniem ±25% (zaokrąglonym do punktów, minimum ±1). Już istniejące jaja i smoki zachowują swoje wartości.

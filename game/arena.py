@@ -11,8 +11,12 @@ from .models import Dragon, Duel
 from .notifications import record_duel
 from .genetics import scaled
 
-# Price per level, separately for each skill. Preserve the first three levels.
-TRAINING = [50, 100, 150, 240, 360, 520, 740, 1020, 1380, 1850]
+def training_cost(level):
+    return round((1 + level / 10) ** 3)
+
+
+# Preview prices; the same formula applies beyond these ten levels.
+TRAINING = [training_cost(level) for level in range(10)]
 # Label, base value, gain per training, explanation
 SKILLS = {
     'attack': ('Atak', 16, 2, 'Zwiększa obrażenia wszystkich trzech ciosów.'),
@@ -51,9 +55,6 @@ def roll_combat_base():
         result[key] = base + random.randrange(spread + 1) - random.randrange(spread + 1)
     return result
 
-
-def training_cost(level):
-    return TRAINING[level] if level < len(TRAINING) else TRAINING[-1] + 500 * (level - len(TRAINING) + 1)
 
 
 def training_gain(skill, level):
