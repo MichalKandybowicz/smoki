@@ -108,6 +108,7 @@ function navigate() {
     const flyer = state.team.find(d=>d.stage)
     if (flyer) { current=flyer.id; render() }
   }
+  if (active.dataset.view==='profil') showPlayerProfile(tab)
   if (active.dataset.view==='ranking') showRanking()
   if (active.dataset.view==='raporty') showReports()
   window.scrollTo(0,0)

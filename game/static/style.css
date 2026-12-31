@@ -707,4 +707,17 @@ main:has(.layout [data-view="bazar"]:not([hidden])){width:min(1440px,96%);paddin
 .playerProfile textarea{display:block;width:100%;font:inherit;padding:12px;border:1px solid #405461;border-radius:8px;background:#0b1822;color:inherit;resize:vertical}
 .playerProfile .errorlist{color:#ffb4a8}
 
-.profilePage #navigation{display:flex;position:static;width:auto;flex-wrap:wrap;align-items:center;gap:16px;background:none;border:0;box-shadow:none;max-height:none}
+
+.profileTeam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.profileTeamDragon{padding:16px;overflow-wrap:anywhere}
+.profileTeamDragon h3{margin:0;color:#efc888}
+.profileTeamDragon p{margin:8px 0 0}
+.profileTeamDragon{display:flex;flex-direction:column;align-items:center;gap:8px;background:#12202c;color:#b4c6cf;border:1px solid #314451}
+.profileTeamDragon:hover{background:#1b303c}
+.profileTeamDragon:focus-visible{outline:2px solid #efc888;outline-offset:3px}
+.profileTeamDragon svg{width:100%;height:150px}
+.profileTeamDragon strong{font-size:22px;color:#efc888}
+.teamDragonDialog{width:min(640px,92vw);max-height:85dvh;overflow:auto}
+.teamDragonDetails{padding:20px;overflow-wrap:anywhere}
+.teamDragonDetails>svg{display:block;width:100%;height:220px}
+.teamDragonDetails dl>div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #314451;padding:6px 0}

@@ -61,4 +61,4 @@ Losowe jaja otrzymują również zapisane bazowe statystyki areny: każda jest l
 
 ## Profile graczy
 
-Nazwa konta w nagłówku otwiera własny profil. Profile opiekunów są także dostępne z rankingu i widoczne dla zalogowanych graczy. Właściciel może zapisać lub wyczyścić opis (do 2000 znaków, zwykły tekst). Sekcja odznaczeń i osiągnięć jest zapowiedzią przyszłej funkcji.
+Nazwa konta w nagłówku otwiera własny profil jako widok gry (`/#profil/ID`), ze wspólnym menu, drużyną i powiadomieniami. Opis zapisuje się bez przeładowania strony. Profile opiekunów są także dostępne z rankingu i widoczne dla zalogowanych graczy. Właściciel może zapisać lub wyczyścić opis (do 2000 znaków, zwykły tekst). Profil pokazuje także aktualną drużynę gracza: imiona smoków, żywioły, jakość, etap rozwoju i sławę. Sekcja odznaczeń i osiągnięć jest zapowiedzią przyszłej funkcji.

@@ -76,6 +76,7 @@
 <h2 id="dispatchName"></h2><p id="dispatchBonus"></p>
 <div id="candidates"></div>
 </dialog>
+<div data-view="profil" id="playerProfilePanel" hidden></div>
 <div data-view="ranking" hidden>
 <small>SMOCZA DOLINA</small><h1>Ranking sławy</h1>
 <p>Każdy smok zaczyna od 0 ★. Wyprawy dają 1–3 ★. Na arenie możesz zyskać lub stracić do 11 ★. Smoki z takim samym wynikiem dzielą miejsce.</p>
@@ -135,5 +136,5 @@
 <dialog><form id="egg"><h2>Nowe jajo</h2><label>Imię smoka<input name="name" required maxlength="24"></label>
 <button>Kup jajo</button> <button type="button" class="ghost" onclick="this.closest('dialog').close()">Anuluj</button></form></dialog>
 <dialog id="ancestor"><h2></h2><p></p><form method="dialog"><button>Zamknij</button></form></dialog>
-<output hidden></output><script defer src="/static/genetics.js"></script><script defer src="/static/notifications.js"></script><script defer src="/static/exchange.js"></script><script defer src="/static/game.js?v=merchant-removed-1"></script><script defer src="/static/arena.js"></script><script defer src="/static/expeditions.js"></script>
+<output hidden></output><script defer src="/static/genetics.js"></script><script defer src="/static/notifications.js"></script><script defer src="/static/exchange.js"></script><script defer src="/static/player_profile.js"></script><script defer src="/static/game.js?v=merchant-removed-1"></script><script defer src="/static/arena.js"></script><script defer src="/static/expeditions.js"></script>
 {% endblock %}

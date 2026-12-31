@@ -157,13 +157,28 @@ def rivals(request, dragon_id):
 def profile(request, user_id):
     keeper = get_object_or_404(Keeper.objects.select_related('user'), user_id=user_id,
                                user__is_active=True)
+    if request.method == 'GET' and request.GET.get('fragment') != '1':
+        return redirect(f'/#profil/{user_id}')
     own = keeper.user_id == request.user.pk
     if request.method == 'POST' and not own:
         return HttpResponseForbidden('Możesz edytować tylko własny profil.')
     form = ProfileForm(request.POST if request.method == 'POST' else None, instance=keeper) if own else None
     if request.method == 'POST' and form.is_valid():
         Keeper.objects.filter(pk=keeper.pk).update(description=form.cleaned_data['description'])
-        return redirect('profile', user_id=user_id)
+        return redirect(f'/players/{user_id}/?fragment=1' if request.GET.get('fragment') == '1' else f'/#profil/{user_id}')
+    from .arena import combat_stats
+    from .rules import attributes, STAGES
+    from .genetics import visible, perk_info
+    team = list(keeper.dragon_set.filter(team=True, released=False, listed=False, stage__gt=0).order_by('pk'))
+    labels = {'strength': 'Siła', 'speed': 'Szybkość', 'luck': 'Szczęście',
+              'defense': 'Obrona', 'stamina': 'Wytrzymałość'}
+    for dragon in team:
+        dragon.profile_age = STAGES[dragon.stage]
+        dragon.profile_hue = {'Las': -30, 'Lód': 40, 'Ogień': 210}.get(dragon.element, 0)
+        dragon.profile_stats = [(labels[key], value) for key, value in attributes(dragon).items()]
+        dragon.profile_combat = [(SKILLS[key][0], value) for key, value in combat_stats(dragon).items()]
+        dragon.profile_perks = [perk_info(key) for key in visible(dragon)]
     return render(request, 'player_profile.html', {
-        'profile_keeper': keeper, 'form': form, 'profile_page': True,
+        'profile_keeper': keeper, 'form': form,
+        'team': team,
     }, status=400 if request.method == 'POST' else 200)
