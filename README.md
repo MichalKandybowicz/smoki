@@ -58,3 +58,7 @@ Nowe losowe jaja mają bazowe statystyki wypraw 1–15: suma rzutów 1–8 i 0�
 Trening areny nie ma limitu poziomu. Cena każdego punktu wynosi `round((1 + n / 10) ** 3)` złota, gdzie `n` to liczba już kupionych punktów danej umiejętności smoka. Pierwszy punkt kosztuje 1 złota. Bazowe wartości areny są zapisane osobno od treningu; brak wpisu oznacza standardową wartość początkową danej umiejętności.
 
 Losowe jaja otrzymują również zapisane bazowe statystyki areny: każda jest losowana niezależnie wokół standardowej wartości, z rozkładem trójkątnym i odchyleniem ±25% (zaokrąglonym do punktów, minimum ±1). Już istniejące jaja i smoki zachowują swoje wartości.
+
+## Profile graczy
+
+Nazwa konta w nagłówku otwiera własny profil. Profile opiekunów są także dostępne z rankingu i widoczne dla zalogowanych graczy. Właściciel może zapisać lub wyczyścić opis (do 2000 znaków, zwykły tekst). Sekcja odznaczeń i osiągnięć jest zapowiedzią przyszłej funkcji.

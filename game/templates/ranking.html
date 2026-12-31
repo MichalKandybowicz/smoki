@@ -3,6 +3,7 @@
 {% for d in page %}
 <div class="rankRow{% if d.keeper.user_id == user.id %} mine{% endif %}">
 <b>{{ d.place }}</b><div>{{ d.name }} #{{ d.pk }}{% if d.keeper.user_id == user.id %} · Twój smok{% endif %}
+<em>Opiekun: <a href="{% url 'profile' d.keeper.user_id %}">{{ d.keeper.user.username }}</a></em>
 <em>{{ d.element }} · {% if d.stage == 1 %}Pisklę{% elif d.stage == 2 %}Młody smok{% else %}Dorosły smok{% endif %}</em></div>
 <b>{{ d.fame }} ★</b>
 </div>

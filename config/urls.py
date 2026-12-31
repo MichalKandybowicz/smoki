@@ -8,6 +8,7 @@ urlpatterns = [
     path('logout/', LogoutView.as_view()),
     path('register/', views.register),
     path('arena/<int:dragon_id>/', views.rivals),
+    path('players/<int:user_id>/', views.profile, name='profile'),
     path('ranking/', views.ranking),
     path('reports/', views.reports),
     path('state/', views.state),

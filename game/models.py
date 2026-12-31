@@ -10,6 +10,7 @@ from . import genetics
 
 class Keeper(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
+    description = models.TextField(max_length=2000, blank=True, default='')
     breeding_sequence = models.PositiveBigIntegerField(default=1)
     hatchery_slots = models.PositiveSmallIntegerField(default=2)
     capacity = models.PositiveIntegerField(default=8)

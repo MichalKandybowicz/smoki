@@ -7,11 +7,12 @@ from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import F, Sum, Window
 from django.db.models.functions import Rank
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from .forms import ProfileForm
 from .genetics import breeding_config
 from .notifications import inbox, mark_seen, record_ready
 from .models import Dragon, Keeper, ExpeditionReport
@@ -131,7 +132,7 @@ def reports(request):
 @require_http_methods(['GET'])
 def ranking(request):
     dragons = (Dragon.objects.filter(stage__gt=0, released=False)
-               .select_related('keeper')
+               .select_related('keeper__user')
                .annotate(place=Window(Rank(), order_by=F('fame').desc()))
                .order_by('-fame', 'pk'))
     return render(request, 'ranking.html', {
@@ -149,3 +150,20 @@ def rivals(request, dragon_id):
              gain=fame_stake(d.fame, r.fame), loss=min(d.fame, fame_stake(r.fame, d.fame)))
         for r in opponents(d)
     ]})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def profile(request, user_id):
+    keeper = get_object_or_404(Keeper.objects.select_related('user'), user_id=user_id,
+                               user__is_active=True)
+    own = keeper.user_id == request.user.pk
+    if request.method == 'POST' and not own:
+        return HttpResponseForbidden('Możesz edytować tylko własny profil.')
+    form = ProfileForm(request.POST if request.method == 'POST' else None, instance=keeper) if own else None
+    if request.method == 'POST' and form.is_valid():
+        Keeper.objects.filter(pk=keeper.pk).update(description=form.cleaned_data['description'])
+        return redirect('profile', user_id=user_id)
+    return render(request, 'player_profile.html', {
+        'profile_keeper': keeper, 'form': form, 'profile_page': True,
+    }, status=400 if request.method == 'POST' else 200)

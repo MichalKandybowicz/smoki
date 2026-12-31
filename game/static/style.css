@@ -335,14 +335,14 @@ select:hover:enabled{border-color:#d6b67d}
 #menu a[aria-current]{color:#ffda99;box-shadow:inset 0 -3px #efc888;background:linear-gradient(transparent 35%,#efc8880d)}
 #gold{grid-column:3;grid-row:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .account{display:flex;align-items:center;gap:14px;border-left:1px solid #314451;padding-left:18px;font-size:14px}
-.account span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:95px}
+.account a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:95px}
 .account button{padding:8px 12px;border-color:#5c5242}
 @media(min-width:981px) and (max-width:1140px){
   .topbar{gap:12px}
   .brand strong{font-size:18px;letter-spacing:2px}
   #menu a{padding:0 8px}
   .account{gap:10px;padding-left:10px}
-  .account span{max-width:65px}
+  .account a{max-width:65px}
 }
 @media(max-width:980px){
   .topbar{grid-template-columns:1fr auto auto;min-height:62px;gap:14px}
@@ -354,7 +354,7 @@ select:hover:enabled{border-color:#d6b67d}
   #menu a{min-height:46px;padding:0 15px;border-radius:8px}
   #menu a[aria-current]{background:#26373e;box-shadow:inset 3px 0 #efc888}
   .account{border:0;border-top:1px solid #344d5c;justify-content:space-between;margin-top:8px;padding:12px 10px 3px}
-  .account span{max-width:160px}
+  .account a{max-width:160px}
 }
 @media(max-width:420px){
   .topbar{gap:8px}
@@ -700,3 +700,11 @@ main:has(.layout [data-view="bazar"]:not([hidden])){width:min(1440px,96%);paddin
 .eggMarketStatus{padding:10px;text-align:center;color:#afc0cd;font-size:13px}
 #eggList .eggCardProfile:hover,#hatcheryList .eggCardProfile:hover{background:#1b303c}
 #eggList .eggCardProfile:focus-visible,#hatcheryList .eggCardProfile:focus-visible{outline:2px solid #8fdacb;outline-offset:-3px}
+
+.playerProfile{max-width:760px;margin:auto;padding:clamp(20px,4vw,40px)}
+.playerProfile h1,.profileDescription{overflow-wrap:anywhere}
+.profileDescription{white-space:pre-wrap}
+.playerProfile textarea{display:block;width:100%;font:inherit;padding:12px;border:1px solid #405461;border-radius:8px;background:#0b1822;color:inherit;resize:vertical}
+.playerProfile .errorlist{color:#ffb4a8}
+
+.profilePage #navigation{display:flex;position:static;width:auto;flex-wrap:wrap;align-items:center;gap:16px;background:none;border:0;box-shadow:none;max-height:none}

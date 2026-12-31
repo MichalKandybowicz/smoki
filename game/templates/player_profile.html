@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block main %}
+<article class="playerProfile">
+<small>PROFIL GRACZA</small>
+<h1>{{ profile_keeper.user.username }}</h1>
+<p>W Drakorii od {{ profile_keeper.user.date_joined|date:"d.m.Y" }}</p>
+<h2>O mnie</h2>
+<div class="profileDescription">{% if profile_keeper.description %}{{ profile_keeper.description }}{% else %}Ten gracz nie dodał jeszcze opisu.{% endif %}</div>
+{% if form %}
+<details><summary>Edytuj opis</summary>
+<form method="post">{% csrf_token %}
+{{ form.as_p }}
+<button>Zapisz opis</button>
+</form>
+</details>
+{% endif %}
+<h2>Odznaczenia i osiągnięcia</h2>
+<p>W przyszłości pojawią się tutaj odznaczenia i osiągnięcia zdobyte w grze.</p>
+</article>
+{% endblock %}
