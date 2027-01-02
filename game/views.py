@@ -56,7 +56,7 @@ def state(request):
                 trades = {'list', 'bid', 'payout', 'claim'} | ACTIONS
                 token = request.POST.get('token')
                 fresh = True
-                if token or action in trades | {'buy', 'expand', 'expand_hatchery', 'train'}:
+                if token or action in trades | {'buy', 'expand', 'expand_hatchery', 'train', 'craft'}:
                     try:
                         key = UUID(token or '')
                     except ValueError:

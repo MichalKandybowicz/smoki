@@ -11,7 +11,13 @@ const ITEM_ART = new Map([
   ['Rubin','rubin.svg'],
   ['Balsam leśny','balsam-lesny.svg'],
   ['Esencja wzrostu','esencja-wzrostu.svg'],
-  ['Talizman bogactwa','talizman-bogactwa.svg']
+  ['Talizman bogactwa','talizman-bogactwa.svg'],
+  ['Ognisty pył','ognisty-pyl.svg'],
+  ['Lodowa sól','lodowa-sol.svg'],
+  ['Leśny ekstrakt','lesny-ekstrakt.svg'],
+  ['Mikstura potęgi','mikstura-potegi.svg'],
+  ['Mikstura ochrony','mikstura-ochrony.svg'],
+  ['Mikstura żywotności','mikstura-zywotnosci.svg']
 ])
 function itemIcon(name,className='itemIcon') {
   const filename = ITEM_ART.get(name)
@@ -262,7 +268,7 @@ function workshop() {
       const place = subject.routes.find(r=>r.item===item)
       row.append(itemIcon(item,'ingredientIcon'))
       const label = document.createElement('span')
-      label.textContent = item+' '+amount+'/1 · '+place.name
+      label.textContent = item+' '+amount+'/1 · '+(place?.name || 'Warsztat lub giełda')
       row.append(label)
       if (!amount) { missing=true; row.className='missing' }
       card.querySelector('ul').append(row)
@@ -391,6 +397,7 @@ function profileStats(d) {
   $('#fame').hidden = !d.stage
   $('#fame').textContent = 'Sława · '+d.fame+' ★'
   $('#type').textContent = [d.sex==='F'?'♀ Samica':'♂ Samiec','Żywioł: '+d.element].join('   ·   ')
+  $('#potionEffects').textContent = (d.potions || []).map(p=>p.name+' · '+p.label+' +30% · do '+new Date(p.expires*1000).toLocaleString('pl-PL')).join(' | ')
   $('#charm').hidden = !d.gold_charm
   $('#health').hidden = !d.stage
   $('#backEggs').hidden = !d.stored

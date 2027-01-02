@@ -53,6 +53,7 @@ class Dragon(models.Model):
     defense = models.PositiveSmallIntegerField(default=6)
     stamina = models.PositiveSmallIntegerField(default=6)
     wounds = models.PositiveSmallIntegerField(default=0)
+    potions = models.JSONField(default=dict)
     gold_charm = models.BooleanField(default=False)
     released = models.BooleanField(default=False)
     resting = models.BooleanField(default=False)

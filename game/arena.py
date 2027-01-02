@@ -8,6 +8,7 @@ from django.db.models import F, Q
 from django.db.models.functions import Abs
 
 from .models import Dragon, Duel
+from .potions import active_potions
 from .notifications import record_duel
 from .genetics import scaled
 
@@ -61,11 +62,13 @@ def training_gain(skill, level):
     return SKILLS[skill][2] if level < 3 else ADVANCED_GAINS.get(skill, SKILLS[skill][2])
 
 
-def combat_stats(d):
-    return {key: round(scaled(d.combat_base.get(key, base), d.tier)
+def combat_stats(d, now=None):
+    bonuses = {p["stat"] for p in active_potions(d, now)}
+    stats = {key: round(scaled(d.combat_base.get(key, base), d.tier)
                        + min(d.combat.get(key, 0), 3) * gain
                        + max(0, d.combat.get(key, 0) - 3) * training_gain(key, 3), 2)
             for key, (_, base, gain, _) in SKILLS.items()}
+    return {key: round(value * 1.3, 2) if key in bonuses else value for key, value in stats.items()}
 
 
 def train(d, keeper, skill):
@@ -113,8 +116,8 @@ def rotation(d, opening=None):
     return MOVES[index:] + MOVES[:index]
 
 
-def simulate(a, b, opening=None):
-    stats = [combat_stats(a), combat_stats(b)]
+def simulate(a, b, opening=None, now=None):
+    stats = [combat_stats(a, now), combat_stats(b, now)]
     moves = [rotation(a, opening), rotation(b)]
     hp = [s['vitality'] for s in stats]
     dodged = [False, False]
@@ -136,8 +139,8 @@ def simulate(a, b, opening=None):
     return rounds, hp[0] > 0
 
 
-def fight(a, b, opening=None):
-    rounds, attacker_won = simulate(a, b, opening)
+def fight(a, b, opening=None, now=None):
+    rounds, attacker_won = simulate(a, b, opening, now)
     winner, loser = (a,b) if attacker_won else (b,a)
     gain = fame_stake(winner.fame, loser.fame)
     loss = min(loser.fame, gain)
@@ -165,7 +168,7 @@ def attack(d, target, now, opening=None):
     rival = next((r for r in opponents(d).select_for_update() if str(r.pk) == target), None)
     if rival is None:
         raise ValueError('Ten rywal nie jest już na liście. Wybierz innego.')
-    duel = fight(d, rival, opening)
+    duel = fight(d, rival, opening, now)
     record_duel(duel, d, rival)
     d.next_attack = now + timedelta(hours=1)
     d.save(update_fields=['next_attack'])

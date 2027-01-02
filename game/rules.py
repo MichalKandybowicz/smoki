@@ -4,6 +4,7 @@ from datetime import timedelta
 from django.db.models import Count
 
 from . import genetics
+from .potions import POTIONS, REAGENTS, active_potions
 from .arena import SKILLS, attack, combat_stats, rotation, train, training_cost, training_gain
 from .models import Dragon, ExpeditionReport
 from .notifications import record_ready, activity_key
@@ -15,7 +16,7 @@ from .exchange import space, slot_price
 
 PRICE = settings.EGG_PRICE
 
-MARKET = {'Żywica': 5, 'Bursztyn': 9, 'Kryształ': 15, 'Perła': 20, 'Obsydian': 30, 'Rubin': 40}
+MARKET = {'Ognisty pył': 50, 'Lodowa sól': 25, 'Leśny ekstrakt': 10, 'Żywica': 5, 'Bursztyn': 9, 'Kryształ': 15, 'Perła': 20, 'Obsydian': 30, 'Rubin': 40}
 
 ROUTES = {
     'las': ('Szmaragdowy Las', 30, 12, 'Żywica', 'Las'),
@@ -42,6 +43,11 @@ RECIPES = {
                   effect='Dodaje 100 złota do nagrody za jeden lot.'),
 }
 
+RECIPES.update({key: dict(spec, effect='Wytwarza składnik mikstur do skarbca.')
+                for key, spec in REAGENTS.items()})
+RECIPES.update({key: dict(spec, effect=f"{spec['label']} +30% przez 24 godziny. Efekt nie kumuluje się.")
+                for key, spec in POTIONS.items()})
+
 
 def recipe_block(d, key, now):
     if key == 'growth':
@@ -51,6 +57,8 @@ def recipe_block(d, key, now):
         return 'Wybierz wolnego, wyklutego smoka.'
     elif key == 'heal' and not d.wounds:
         return 'Smok ma pełne HP.'
+    elif key in POTIONS and d.potions.get(key, 0) > now.timestamp():
+        return 'Ta mikstura jest już aktywna. Poczekaj na wygaśnięcie efektu.'
     elif key == 'charm' and d.gold_charm:
         return 'Talizman jest już aktywny.'
     return ''
@@ -73,6 +81,11 @@ def craft(keeper, d, key, now):
         d.wounds = 0
     elif key == 'growth':
         d.ready = now
+    elif key in POTIONS:
+        d.potions[key] = (now + timedelta(hours=24)).timestamp()
+    elif key in REAGENTS:
+        name = recipe['name']
+        keeper.inventory[name] = keeper.inventory.get(name, 0) + 1
     else:
         d.gold_charm = True
     keeper.save()
@@ -125,7 +138,7 @@ def describe(d, now, knowledge):
                 base_attributes={field: getattr(d, field) for field in genetics.GENES if field != 'element'},
                 base_combat={key: spec[1] for key, spec in SKILLS.items()},
                 **attributes(d), fame=d.fame, hp=d.hp, max_hp=d.max_hp,
-                combat=combat_stats(d), levels=d.combat, combat_base={key: d.combat_base.get(key, spec[1]) for key, spec in SKILLS.items()},
+                potions=active_potions(d, now), combat=combat_stats(d, now), levels=d.combat, combat_base={key: d.combat_base.get(key, spec[1]) for key, spec in SKILLS.items()},
                 training_options={key: dict(cost=training_cost(d.combat.get(key, 0)), gain=training_gain(key, d.combat.get(key, 0))) for key in SKILLS}, opening=rotation(d)[0], next_attack=d.next_attack.timestamp() if d.next_attack else 0, gold_charm=d.gold_charm, blocked={key: recipe_block(d, key, now) for key in RECIPES},
                 resting=d.resting, rest_seconds=d.rest_seconds,
                 stage=d.stage, age=STAGES[d.stage], destination=d.destination,

@@ -16,7 +16,9 @@ class ItemArtTests(SimpleTestCase):
         self.assertEqual(set(mapping), expected)
         self.assertEqual(set(mapping.values()), {f'{name}.svg' for name in (
             'zywica', 'bursztyn', 'krysztal', 'perla', 'obsydian', 'rubin',
-            'balsam-lesny', 'esencja-wzrostu', 'talizman-bogactwa')})
+            'balsam-lesny', 'esencja-wzrostu', 'talizman-bogactwa',
+            'ognisty-pyl', 'lodowa-sol', 'lesny-ekstrakt',
+            'mikstura-potegi', 'mikstura-ochrony', 'mikstura-zywotnosci')})
 
         items_dir = Path(__file__).parent / 'static' / 'items'
         self.assertEqual({path.name for path in items_dir.glob('*.svg')}, set(mapping.values()))
