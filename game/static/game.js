@@ -3,6 +3,21 @@ const time = () => Date.now()/1000 + offset
 const duration = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0')
 
 const ITEM_ART = new Map([
+  ['Skóra','skora.svg'],
+  ['Bryłka żelaza','zelazo.svg'],
+  ['Bryłka srebra','srebro.svg'],
+  ['Hełm — zbroja skórzana','leather-head.svg'],
+  ['Korpus — zbroja skórzana','leather-body.svg'],
+  ['Skrzydła — zbroja skórzana','leather-wings.svg'],
+  ['Łapy — zbroja skórzana','leather-paws.svg'],
+  ['Hełm — zbroja lamelowa','lamellar-head.svg'],
+  ['Korpus — zbroja lamelowa','lamellar-body.svg'],
+  ['Skrzydła — zbroja lamelowa','lamellar-wings.svg'],
+  ['Łapy — zbroja lamelowa','lamellar-paws.svg'],
+  ['Hełm — zbroja płytowa','plate-head.svg'],
+  ['Korpus — zbroja płytowa','plate-body.svg'],
+  ['Skrzydła — zbroja płytowa','plate-wings.svg'],
+  ['Łapy — zbroja płytowa','plate-paws.svg'],
   ['Żywica','zywica.svg'],
   ['Bursztyn','bursztyn.svg'],
   ['Kryształ','krysztal.svg'],
@@ -385,21 +400,62 @@ function village() {
 
 function renderEquipment(d, equipment) {
   equipment.replaceChildren()
+  equipment.className = 'equipmentSlots'
   for (const [slot,label] of Object.entries({head:'Hełm',body:'Korpus',wings:'Skrzydła',paws:'Łapy'})) {
-    const row = document.createElement('label')
-    row.textContent = label+' '
-    const select = document.createElement('select')
-    select.add(new Option('Brak', ''))
-    for (const [key,r] of Object.entries(state.recipes)) {
-      if (r.slot===slot && (state.inventory[r.name]>0 || d.equipment[slot]===key)) select.add(new Option(r.name,key))
+    const row = document.createElement('div')
+    row.className = 'equipmentSlot'
+    const current = state.recipes[d.equipment[slot]]
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'equipmentSquare'+(current?' equipped':'')
+    button.disabled = !d.stage || !!d.ready
+    button.title = current ? current.name : 'Załóż: '+label
+    button.setAttribute('aria-label', label+': '+(current ? current.name+'. Zmień lub zdejmij' : 'Pusty slot. Załóż zbroję'))
+    button.setAttribute('aria-haspopup', 'dialog')
+    if (current) button.append(itemIcon(current.name, 'equipmentIcon'))
+    else button.textContent = '+'
+    const caption = document.createElement('small')
+    caption.textContent = label
+    button.onclick = () => {
+      const picker = document.createElement('dialog')
+      picker.className = 'equipmentPicker'
+      picker.setAttribute('aria-label', 'Wybierz zbroję: '+label)
+      const heading = document.createElement('h2')
+      heading.textContent = label+' · '+d.name
+      const close = document.createElement('button')
+      close.textContent = 'Zamknij'
+      close.onclick = () => picker.close()
+      picker.append(heading, close)
+      const choices = document.createElement('div')
+      choices.className = 'equipmentChoices'
+      const choose = (key, name, amount) => {
+        const option = document.createElement('button')
+        option.type = 'button'
+        if (key) option.append(itemIcon(name, 'equipmentIcon'))
+        option.append(document.createTextNode(name+(amount?' × '+amount:'')))
+        option.onclick = () => {
+          picker.close()
+          sync({action:'equip', id:d.id, slot, key})
+        }
+        choices.append(option)
+      }
+      for (const [key,recipe] of Object.entries(state.recipes)) {
+        if (recipe.slot===slot && state.inventory[recipe.name]>0) choose(key, recipe.name, state.inventory[recipe.name])
+      }
+      if (!choices.children.length) {
+        const empty = document.createElement('p')
+        empty.textContent = 'Brak pasującej zbroi w skarbcu. Wytwórz ją w warsztacie.'
+        choices.append(empty)
+      }
+      if (current) choose('', 'Zdejmij: '+current.name)
+      picker.append(choices)
+      picker.onclose = () => { picker.remove(); button.focus() }
+      document.body.append(picker)
+      picker.showModal()
     }
-    select.value = d.equipment[slot] || ''
-    select.disabled = !d.stage || !!d.ready
-    select.onchange = () => sync({action:'equip', id:d.id, slot, key:select.value})
-    row.append(select)
+    row.append(button, caption)
     equipment.append(row)
   }
-
 }
 
 function profileStats(d) {

@@ -18,7 +18,10 @@ class ItemArtTests(SimpleTestCase):
             'zywica', 'bursztyn', 'krysztal', 'perla', 'obsydian', 'rubin',
             'balsam-lesny', 'esencja-wzrostu', 'talizman-bogactwa',
             'ognisty-pyl', 'lodowa-sol', 'lesny-ekstrakt',
-            'mikstura-potegi', 'mikstura-ochrony', 'mikstura-zywotnosci')})
+            'mikstura-potegi', 'mikstura-ochrony', 'mikstura-zywotnosci',
+            'skora', 'zelazo', 'srebro')} | {
+                f'{kind}-{slot}.svg' for kind in ('leather', 'lamellar', 'plate')
+                for slot in ('head', 'body', 'wings', 'paws')})
 
         items_dir = Path(__file__).parent / 'static' / 'items'
         self.assertEqual({path.name for path in items_dir.glob('*.svg')}, set(mapping.values()))
