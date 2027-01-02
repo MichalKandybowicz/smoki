@@ -15,11 +15,14 @@ function tabs(selector, labels, selected, change) {
     return button
   }))
 }
-const nestRoutes = {Smoki:'', Jaja:'jaja', Rozmnażanie:'rozmnazanie', Drużyna:'druzyna', Magazyn:'magazyn'}
+const nestRoutes = {Smoki:'', Jaja:'jaja', Rozmnażanie:'rozmnazanie', Magazyn:'magazyn'}
 function renderNest() {
   tabs('#nestTabs',Object.keys(nestRoutes),nestTab,label=>{ location.hash='gniazdo'+(nestRoutes[label]?'/'+nestRoutes[label]:'') })
   const panel = $('#nestList')
   panel.replaceChildren()
+  panel.hidden = !['Smoki','Jaja'].includes(nestTab)
+  $('#nestRules').hidden = nestTab!=='Rozmnażanie'
+  $('#starter').hidden = nestTab!=='Smoki' || state.dragons.some(d=>d.stage) || !state.dragons.some(d=>!d.stage)
   $('#breedingPanel').hidden = nestTab!=='Rozmnażanie'
   $('#itemsPanel').hidden = nestTab!=='Magazyn'
   $('#eggsPanel').hidden = nestTab!=='Jaja'
@@ -55,12 +58,16 @@ function renderNest() {
     }
   }
   const otherHeading = document.createElement('h2')
-  otherHeading.textContent = 'Pozostałe smoki'
+  otherHeading.textContent = 'Smoki poza drużyną'
   const reserve = document.createElement('div')
   reserve.className = 'nestCards'
   reserve.append(...others.map(d=>dragonCard(d,members.length)))
-  if (!others.length) reserve.textContent = 'Wszystkie wyklute smoki są w drużynie.'
-  panel.append(heading,slots,otherHeading,reserve)
+  if (!others.length) reserve.textContent = members.length ? 'Wszystkie wyklute smoki są w drużynie.' : 'Nie masz jeszcze wyklutych smoków. Inkubację rozpoczniesz w zakładce Jaja.'
+  const hint = document.createElement('p')
+  hint.textContent = members.length===6
+    ? 'Drużyna jest pełna. Usuń z niej smoka, aby zrobić miejsce dla kolejnego.'
+    : 'Dodaj smoki z listy poniżej. Drużyna może wyruszać na wyprawy i walczyć na arenie.'
+  panel.append(heading,hint,slots,otherHeading,reserve)
 }
 
 function dragonCard(d, count) {

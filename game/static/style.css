@@ -742,3 +742,5 @@ main:has(.layout [data-view="bazar"]:not([hidden])){width:min(1440px,96%);paddin
 .equipmentPicker { width: min(460px, calc(100vw - 32px)); }
 .equipmentChoices { display: grid; gap: 10px; margin-top: 18px; }
 .equipmentChoices button { display: flex; align-items: center; gap: 12px; text-align: left; }
+
+.layout:has(> aside[hidden]){grid-template-columns:minmax(0,1fr)}

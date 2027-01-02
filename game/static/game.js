@@ -114,6 +114,7 @@ function navigate() {
   closeMenu()
   document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close())
   const panels = [...document.querySelectorAll('[data-view]')]
+  if (location.hash==='#gniazdo/druzyna') history.replaceState(null,'','#gniazdo')
   if (location.hash==='#magazyn') history.replaceState(null,'','#gniazdo/jaja')
   const [view,tab] = location.hash.slice(1).split('/')
   const active = panels.find(p=>p.dataset.view===view) || panels[0]
@@ -128,6 +129,7 @@ function navigate() {
   }
   if (active.dataset.view==='bazar') marketTab(tab==='smoki')
   panels.forEach(panel=>panel.hidden=panel!==active)
+  document.querySelector('.layout > aside').hidden = active.dataset.view==='gniazdo' && nestTab==='Smoki'
   document.querySelectorAll('#menu a, #reportsLink').forEach(link=>{
     if (link.hash==='#'+active.dataset.view) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
@@ -299,8 +301,7 @@ function openProfile() {
   profile.scrollTop = 0
 }
 $('#goMap').onclick = $('#backEggs').onclick = () => profile.close()
-$('#firstEgg').onclick = () => selectDragon(state.dragons.find(d=>d.stored))
-$('#seeEggs').onclick = () => { location.hash='gniazdo/jaja' }
+$('#firstEgg').onclick = () => { location.hash='gniazdo/jaja' }
 $('#alchemyGate').onclick = () => { location.hash='rzemioslo/alchemy' }
 $('#smithGate').onclick = () => { location.hash='rzemioslo/workshop' }
 $('#marketGate').onclick = () => { location.hash='bazar' }
@@ -394,7 +395,6 @@ function village() {
   const recipes = Object.values(state.recipes).filter(r=>r.category==='workshop')
   const ready = recipes.filter(r=>r.items.every(item=>state.inventory[item]>0))
   $('#smithSummary').textContent = 'Składniki na receptury: '+ready.length+' / '+recipes.length
-  $('#starter').hidden = !!state.active.length || !state.dragons.some(d=>d.stored)
   trainingInfo(Number($('#trainee').value))
   arenaInfo()
 
@@ -724,7 +724,7 @@ function roster() {
     return button
   }
   $('#roster').replaceChildren(...state.team.map(entry))
-  if (!state.team.length) $('#roster').textContent = 'Dodaj smoka w gnieździe, w zakładce Drużyna.'
+  if (!state.team.length) $('#roster').textContent = 'Dodaj smoka w gnieździe, w zakładce Smoki.'
   $('#teamCount').textContent = state.team.length+' / 6'
   const incubating = eggs.filter(d=>d.ready)
   const storedEggs = eggs.filter(d=>!d.ready)

@@ -4,7 +4,7 @@
 <h2>Drużyna <small id="teamCount"></small></h2>
 <div id="roster"></div>
 </aside><div class="world">
-<div data-view="gniazdo"><h1>Gniazdo</h1><div class="nestCapacity"><a class="eggLink" href="#gniazdo/jaja">Magazyn jaj </a>
+<div data-view="gniazdo"><h1>Gniazdo</h1><div class="nestCapacity">
 <span>Gniazdo · <b id="capacity"></b></span>
 <button class="ghost" id="expand"></button>
 </div><div id="starter" hidden><span>Twoje jajo czeka w magazynie.</span><button id="firstEgg">Zobacz jajo</button></div>
@@ -17,7 +17,7 @@
 <label>Imię potomka<input name="name" required maxlength="24"></label>
 <button id="createEgg">Utwórz jajo</button></form>
 <p id="availability"></p>
-<button id="seeEggs" class="ghost">Magazyn jaj →</button></section>
+</section>
 <div id="eggsPanel" hidden><div class="row"><h2>Moje jaja</h2></div><div class="row"><h3>Wylęgarnia · <span id="hatcheryCount"></span></h3><button id="expandHatchery"></button></div>
 <div id="hatcheryList"></div><h3>Magazyn jaj</h3>
 <p>Wybierz jajo, by sprawdzić statystyki i rodziców. Każde jajo zajmuje jedno miejsce w gnieździe.</p>
@@ -25,9 +25,9 @@
 <div id="eggList"></div></div><div id="itemsPanel" hidden>
 <h2>Magazyn</h2><label>Wybierz smoka lub jajo <select id="recipient"></select></label><div id="inventoryEquipment"></div><section id="items"></section>
 </div>
-<details><summary>Zasady hodowli</summary>
-<p>Wybierz jajo z magazynu i rozpocznij inkubację (20 s), a potem wykluj pisklę. Wzrost do młodego smoka trwa minutę, do dorosłego dwie. W trakcie wzrostu smok odpoczywa. Każdy etap po wykluciu daje jedno dodatkowe miejsce na łupy z lotu.</p>
-<p>Koszt HP jest pobierany przy starcie. Każdy punkt obrony zmniejsza go o 1 HP, do minimum 1 HP. Przy 0 HP smok bezpiecznie wraca z łupami. Bezpłatny odpoczynek przywraca całe zdrowie po potwierdzeniu. Czas odpoczynku to 5 sekund plus liczba brakujących HP podzielona przez wytrzymałość i zaokrąglona w górę.</p>
+<details id="nestRules" hidden><summary>Zasady hodowli</summary>
+<p>Wybierz jajo z magazynu i rozpocznij inkubację (20 s), a pisklę wykluje się automatycznie. Wzrost do młodego smoka trwa minutę, do dorosłego dwie. W trakcie wzrostu smok odpoczywa. Każdy etap po wykluciu daje jedno dodatkowe miejsce na łupy z lotu.</p>
+<p>Koszt HP jest pobierany przy starcie. Każdy punkt obrony zmniejsza go o 1 HP, do minimum 1 HP. Przy 0 HP smok bezpiecznie wraca z łupami. Bezpłatny odpoczynek przywraca całe zdrowie po zakończeniu odpoczynku. Czas odpoczynku to 5 sekund plus liczba brakujących HP podzielona przez wytrzymałość i zaokrąglona w górę.</p>
 <p>Jakość zwiększa bazowe statystyki wypraw i walki o 5% za każdy tier. Premie z wieku, treningu i perków są dodawane osobno. Każdy etap rozwoju daje +1 do wszystkich pięciu statystyk i +25 HP. Dodatkowy punkt wytrzymałości daje jeszcze 4 HP, czyli razem +29 HP. Podane statystyki uwzględniają cechę smoka.</p>
 <p>Siła zwiększa ilość złota, szybkość skraca lot, a każdy punkt szczęścia daje 5% szansy na przedmiot w każdym miejscu. Cechy Silny, Chyży i Szczęściarz dodają odpowiednio 3 punkty do jednej z tych statystyk. Zgodny żywioł daje dodatkowo 25% bazowego złota trasy. Podane nagrody zawierają premie. W jaju wszystkie perki są ukryte. Pierwszy odkrywa się po wykluciu, drugi na etapie młodego smoka, a trzeci po osiągnięciu dorosłości.</p></details>
 </div>
