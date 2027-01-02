@@ -42,7 +42,7 @@ def record_duel(duel, attacker, defender):
 def inbox(keeper):
     items = keeper.notifications
     return dict(unread=items.count(),
-                latest=list(items.values('id', 'dragon_id', 'kind', 'title', 'detail', 'occurred')[:30]))
+                latest=list(items.values('id', 'dragon_id', 'report_id', 'kind', 'title', 'detail', 'occurred')[:30]))
 
 
 def mark_seen(keeper, data):

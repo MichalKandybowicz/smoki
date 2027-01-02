@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from .activities import complete_ready
 from .forms import ProfileForm
 from .genetics import breeding_config
 from .notifications import inbox, mark_seen, record_ready
@@ -82,6 +83,7 @@ def state(request):
                 transaction.set_rollback(True)
                 return JsonResponse({'error': str(exc) if isinstance(exc, ValueError)
                                      else 'Brak smoka.'}, status=400)
+        complete_ready(keeper, now)
         battles = duel_history(keeper)
         knowledge = region_knowledge(keeper)
         owned = list(keeper.dragon_set.filter(released=False).select_related('mother', 'father').order_by('pk'))
@@ -112,6 +114,11 @@ def reports(request):
     dragons = history.order_by('dragon_name', 'dragon_id').values_list(
         'dragon_id', 'dragon_name').distinct()
     locations = history.order_by('location').values_list('location', flat=True).distinct()
+    report_id = request.GET.get('report', '')
+    if report_id:
+        if not report_id.isdecimal() or len(report_id) > 18:
+            return JsonResponse({'error': 'Nieprawidłowy raport.'}, status=400)
+        history = history.filter(pk=int(report_id))
     selected = request.GET.get('dragon', '')
     location = request.GET.get('location', '')
     if selected:

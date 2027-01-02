@@ -53,6 +53,8 @@ async function showReports(page=1) {
   const filters = $('#filters')
   const params = new URLSearchParams(filters ? new FormData(filters) : [])
   params.set('page',page)
+  const report = location.hash.match(/^#raporty\/(\d+)$/)
+  if (report) { params.delete('dragon'); params.delete('location'); params.set('report',report[1]) }
   try {
     const response = await fetch('/reports/?'+params)
     if (response.redirected) return location.reload()

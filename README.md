@@ -11,11 +11,11 @@ python3 -m venv .venv
 .venv/bin/python manage.py runserver 127.0.0.1:8000
 ```
 
-Otwórz http://127.0.0.1:8000/ i utwórz konto. Zacznij inkubację Astry. Po 20 sekundach wykluj smoka i wybierz wyprawę lub wzrost. Za 100 złota kupisz kolejne jajo.
+Otwórz http://127.0.0.1:8000/ i utwórz konto. Zacznij inkubację Astry. Po 20 sekundach smok wykluje się automatycznie; wtedy i wybierz wyprawę lub wzrost. Za 100 złota kupisz kolejne jajo.
 
 ## Mechanika
 
-Czas i nagrody oblicza serwer w game/rules.py. Termin zakończenia akcji zapisuje się w SQLite i obowiązuje także po wylogowaniu. Po powrocie odbierz łupy lub potwierdź zmianę etapu. Skarbiec gromadzi przedmioty bez limitu. Pojemność smoka ogranicza jeden lot.
+Czas i nagrody oblicza serwer w game/rules.py. Termin zakończenia akcji zapisuje się w SQLite i obowiązuje także po wylogowaniu. Zakończone zadania rozliczają się automatycznie. Skarbiec gromadzi przedmioty bez limitu. Pojemność smoka ogranicza jeden lot.
 
 POST /state/ obsługuje akcje grow, fly, collect i buy. GET /state/ zwraca stan gracza. Kanał /ws/events/ wymaga sesji Django i sygnalizuje zmiany oraz zakończenie akcji. Po ponownym połączeniu przypomina o nieodebranych wynikach.
 
@@ -39,7 +39,7 @@ Konfiguracja służy do pracy lokalnej. Przed publicznym wdrożeniem ustaw prywa
 
 ## Smocza Dolina
 
-Na start masz osiem miejsc i jajo Astry. Każde jajo i każdy smok zajmują po jednym miejscu. W gnieździe możesz ustawić drużynę do sześciu smoków. Panel „Moje smoki” pokazuje jej skład. Tylko członkowie drużyny wyruszają na wyprawy, walczą na arenie, trenują i rozpoczynają odpoczynek. W zakładce Jaja opiekun przyjmuje oddawane jaja i sprzedaje losowe jaja T1 za 100 złota. W jaju wszystkie perki są ukryte. Pierwszy odkrywa się po wykluciu, drugi na etapie młodego smoka, a trzeci po osiągnięciu dorosłości. Pierwsze dodatkowe miejsce kosztuje 250 złota, a każde kolejne o 100 więcej. W zakładce Wyprawy wybierz region, a następnie smoka z listy lub opcję „Wszystkie” dla dostępnych smoków drużyny. Mnożnik ×1–×8 zwiększa czas, koszt HP oraz liczbę losowań złota, przedmiotów i sławy. Cały koszt HP jest pobierany przy wylocie, a łupy odbierasz raz po zakończeniu. Poznanie regionu wzrasta raz za odbiór, niezależnie od mnożnika. Każdy odbiór łupów zwiększa poznanie tego regionu o 5 punktów procentowych dla całego konta, do 100%. Pełne poznanie podwaja złoto. Premia jest ustalana przy wylocie. Dostępne są las, rzeka, góry, morze, wulkan i wyspy. Każdy smok może lecieć niezależnie od pozostałych.
+Na start masz osiem miejsc i jajo Astry. Każde jajo i każdy smok zajmują po jednym miejscu. W gnieździe możesz ustawić drużynę do sześciu smoków. Panel „Moje smoki” pokazuje jej skład. Tylko członkowie drużyny wyruszają na wyprawy, walczą na arenie, trenują i rozpoczynają odpoczynek. W zakładce Jaja opiekun przyjmuje oddawane jaja i sprzedaje losowe jaja T1 za 100 złota. W jaju wszystkie perki są ukryte. Pierwszy odkrywa się po wykluciu, drugi na etapie młodego smoka, a trzeci po osiągnięciu dorosłości. Pierwsze dodatkowe miejsce kosztuje 250 złota, a każde kolejne o 100 więcej. W zakładce Wyprawy wybierz region, a następnie smoka z listy lub opcję „Wszystkie” dla dostępnych smoków drużyny. Mnożnik ×1–×8 zwiększa czas, koszt HP oraz liczbę losowań złota, przedmiotów i sławy. Cały koszt HP jest pobierany przy wylocie, a łupy otrzymujesz automatycznie po zakończeniu. Poznanie regionu wzrasta raz za odbiór, niezależnie od mnożnika. Każdy odbiór łupów zwiększa poznanie tego regionu o 5 punktów procentowych dla całego konta, do 100%. Pełne poznanie podwaja złoto. Premia jest ustalana przy wylocie. Dostępne są las, rzeka, góry, morze, wulkan i wyspy. Każdy smok może lecieć niezależnie od pozostałych.
 
 ## Genetyka i hodowla
 
@@ -62,3 +62,7 @@ Losowe jaja otrzymują również zapisane bazowe statystyki areny: każda jest l
 ## Profile graczy
 
 Nazwa konta w nagłówku otwiera własny profil jako widok gry (`/#profil/ID`), ze wspólnym menu, drużyną i powiadomieniami. Opis zapisuje się bez przeładowania strony. Profile opiekunów są także dostępne z rankingu i widoczne dla zalogowanych graczy. Właściciel może zapisać lub wyczyścić opis (do 2000 znaków, zwykły tekst). Profil pokazuje także aktualną drużynę gracza: imiona smoków, żywioły, jakość, etap rozwoju i sławę. Sekcja odznaczeń i osiągnięć jest zapowiedzią przyszłej funkcji.
+
+## Automatyczne zakończenia
+
+Uruchom w drugim terminalu `.venv/bin/python manage.py process_activities`. Proces co sekundę rozlicza zakończone wyprawy, odpoczynek, inkubację i wzrost także dla wylogowanych graczy. Po restarcie nadrabia zaległości. Opcja `--once` wykonuje jeden przebieg. Odczyt `/state/` również rozlicza zaległe zadania. Łupy i raport są zapisywane automatycznie; powiadomienie wyprawy otwiera jej raport. Proces musi działać, aby rozliczać zadania bez otwartej gry.

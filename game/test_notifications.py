@@ -36,8 +36,9 @@ class NotificationTests(TestCase):
             self.assertEqual(self.inbox('seen', id=latest['id']), empty)
             self.assertFalse(Notification.objects.exists())
             self.assertEqual(self.inbox(), empty)
-            done = self.inbox('grow')
-            self.assertEqual(done, empty)
+            self.dragon.refresh_from_db()
+            self.assertEqual(self.dragon.stage, stage + 1)
+            self.assertIsNone(self.dragon.ready)
 
     def test_return_and_rest_without_refresh(self):
         Dragon.objects.update(team=True, stage=3)
@@ -67,7 +68,9 @@ class NotificationTests(TestCase):
         self.inbox('seen', id='all')
         self.assertFalse(Notification.objects.exists())
         self.assertEqual(self.inbox()['latest'], [])
-        self.assertEqual(self.inbox('collect')['latest'], [])
+        self.assertEqual(self.inbox()['latest'], [])
+        self.dragon.refresh_from_db()
+        self.assertIsNone(self.dragon.ready)
         self.assertGreater(self.dragon.expeditionreport_set.get().gold, 0)
         self.inbox('fly', key='las')
         Dragon.objects.update(ready=timezone.now())

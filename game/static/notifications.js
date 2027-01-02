@@ -29,7 +29,8 @@ function renderInbox({unread,latest}) {
       await sync({action:'seen',id:item.id})
       $('#inbox').hidePopover()
       const d = state.dragons.find(x=>x.id===item.dragon_id)
-      if (item.kind==='market') { location.hash='bazar'; marketTab(false) }
+      if (item.report_id) { location.hash='raporty/'+item.report_id; showReports() }
+      else if (item.kind==='market') { location.hash='bazar'; marketTab(false) }
       else if (item.kind==='auction') { location.hash='bazar/smoki'; marketTab(true) }
       else if (item.kind==='duel') {
         openArena(d?.id)

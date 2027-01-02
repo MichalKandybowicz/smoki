@@ -351,7 +351,7 @@ def play(keeper, data, now):
         message = f"+{gold} złota · +{report.fame} ★ · {loot_text}"
         knowledge = region_knowledge(keeper)[d.destination]
         message += f" · {r['name']} · poznanie {knowledge}%"
-        entry.update(detail=f'{d.name} #{d.pk} · ' + message)
+        entry.update(report=report, detail=f'{d.name} #{d.pk} · ' + message)
         d.destination = ''
         d.ready = None
     elif action == 'fly' and d.stage and not d.ready and data.get('key') in ROUTES:

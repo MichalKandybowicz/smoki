@@ -172,6 +172,7 @@ class Duel(models.Model):
 
 
 class Notification(models.Model):
+    report = models.ForeignKey(ExpeditionReport, on_delete=models.SET_NULL, null=True, blank=True)
     keeper = models.ForeignKey(Keeper, on_delete=models.CASCADE, related_name='notifications')
     dragon = models.ForeignKey(Dragon, on_delete=models.SET_NULL, null=True)
     event_key = models.CharField(max_length=80)

@@ -10,17 +10,17 @@
 </form>
 <div class="totals"><span>Wyprawy <b>{{ page.paginator.count }}</b></span><span>Złoto <b>{{ totals.gold }}</b></span><span>Sława <b>{{ totals.fame }} ★</b></span><span>Przedmioty <b>{{ totals.items }}</b></span></div>
 {% for r in page %}
-<details class="report">
+<details class="report" {% if request.GET.report %}open{% endif %}>
 <summary><span>{{ r.location }} ×{{ r.multiplier }} · {{ r.dragon_name }} #{{ r.dragon_id }}<em>Powrót {{ r.returned|date:"d.m.Y H:i:s" }}</em></span>
 <span>+{{ r.gold }} złota{% if r.fame %} · +{{ r.fame }} ★{% endif %}<em>{% if r.loot %}{% for item, quantity in r.loot.items %}{{ item }} × {{ quantity }}{% if not forloop.last %} · {% endif %}{% endfor %}{% elif r.quantity %}{{ r.item }} × {{ r.quantity }}{% else %}Bez przedmiotów{% endif %}</em></span></summary>
 <div class="timeline">
 <span>Wylot <b>{{ r.started|date:"d.m.Y H:i:s"|default:"Brak danych" }}</b></span>
-<span>Odbiór <b>{{ r.collected|date:"d.m.Y H:i:s" }}</b></span>
+<span>Rozliczenie <b>{{ r.collected|date:"d.m.Y H:i:s" }}</b></span>
 {% if r.bonus_percent %}<span>Premia za poznanie regionu <b>+{{ r.bonus_gold }} złota ({{ r.bonus_percent }}%)</b></span>{% endif %}
 <span>Koszt <b>{% if r.damage %}{{ r.damage }} HP{% else %}Brak danych{% endif %}</b></span>
 </div></details>
 {% empty %}
-<p>{% if selected or location %}Brak wypraw dla tych filtrów.{% else %}Po odebraniu łupów zobaczysz tu pierwszy raport. <a href="#wyprawy">Wybierz wyprawę</a>{% endif %}</p>
+<p>{% if selected or location %}Brak wypraw dla tych filtrów.{% else %}Po zakończeniu wyprawy zobaczysz tu pierwszy raport. <a href="#wyprawy">Wybierz wyprawę</a>{% endif %}</p>
 {% endfor %}
 {% if page.has_other_pages %}
 <div class="row pager">
