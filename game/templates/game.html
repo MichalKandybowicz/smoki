@@ -23,11 +23,8 @@
 <p>Wybierz jajo, by sprawdzić statystyki i rodziców. Każde jajo zajmuje jedno miejsce w gnieździe.</p>
 <input id="searchEgg" type="search" placeholder="Szukaj po imieniu, żywiole lub jakości" aria-label="Szukaj jaj">
 <div id="eggList"></div></div><div id="itemsPanel" hidden>
-<h2>Skarbiec</h2><section id="items"></section>
-<h2>Warsztat</h2>
-<label>Wybierz smoka lub jajo <select id="recipient"></select></label>
-<p>Wytworzenie zużywa po jednej sztuce obu składników i od razu działa na wybranego smoka.</p>
-<div id="recipes"></div></div>
+<h2>Magazyn</h2><label>Wybierz smoka lub jajo <select id="recipient"></select></label><div id="inventoryEquipment"></div><section id="items"></section>
+</div>
 <details><summary>Zasady hodowli</summary>
 <p>Wybierz jajo z magazynu i rozpocznij inkubację (20 s), a potem wykluj pisklę. Wzrost do młodego smoka trwa minutę, do dorosłego dwie. W trakcie wzrostu smok odpoczywa. Każdy etap po wykluciu daje jedno dodatkowe miejsce na łupy z lotu.</p>
 <p>Koszt HP jest pobierany przy starcie. Każdy punkt obrony zmniejsza go o 1 HP, do minimum 1 HP. Przy 0 HP smok bezpiecznie wraca z łupami. Bezpłatny odpoczynek przywraca całe zdrowie po potwierdzeniu. Czas odpoczynku to 5 sekund plus liczba brakujących HP podzielona przez wytrzymałość i zaokrąglona w górę.</p>
@@ -35,6 +32,10 @@
 <p>Siła zwiększa ilość złota, szybkość skraca lot, a każdy punkt szczęścia daje 5% szansy na przedmiot w każdym miejscu. Cechy Silny, Chyży i Szczęściarz dodają odpowiednio 3 punkty do jednej z tych statystyk. Zgodny żywioł daje dodatkowo 25% bazowego złota trasy. Podane nagrody zawierają premie. W jaju wszystkie perki są ukryte. Pierwszy odkrywa się po wykluciu, drugi na etapie młodego smoka, a trzeci po osiągnięciu dorosłości.</p></details>
 </div>
 
+<div data-view="rzemioslo" hidden>
+<a href="#dolina">← Smocza Dolina</a><h1 id="craftTitle">Alchemik</h1>
+<p>Wytworzenie zużywa składniki wskazane w recepturze. Opis określa działanie i wynik.</p>
+<div id="recipes"></div></div>
 <div data-view="dolina" hidden>
 <h1>Smocza Dolina</h1>
 <div class="buildings">
@@ -58,10 +59,11 @@
   </article>
   <article>
     <img src="/static/places/city-smith.webp" alt="">
-    <div><h2>Warsztat</h2><p>Połącz surowce w balsam, esencję wzrostu lub talizman bogactwa i użyj ich na wybranym smoku.</p>
+    <div><h2>Warsztat</h2><p>Wytwarzaj zbroje dla swoich smoków.</p>
       <div class="buildingActions"><span id="smithSummary"></span><button id="smithGate">Otwórz warsztat</button></div>
     </div>
   </article>
+  <article><div><h2>Alchemik</h2><p>Przygotowuj mikstury, składniki i specyfiki dla smoków.</p><div class="buildingActions"><button id="alchemyGate">Odwiedź alchemika</button></div></div></article>
 </div>
 
 </div>
@@ -72,9 +74,13 @@
 <div id="itineraries"></div>
 </div>
 <dialog id="dispatch" aria-labelledby="dispatchName">
-<form method="dialog" class="modalBar"><small>WYBIERZ SMOKA</small><button aria-label="Zamknij">✕</button></form>
+<form method="dialog" class="modalBar"><small>WYBIERZ SMOKI</small><button aria-label="Zamknij">✕</button></form>
 <h2 id="dispatchName"></h2><p id="dispatchBonus"></p>
-<div id="candidates"></div>
+<label for="flightMultiplier">Długość wyprawy</label>
+<select id="flightMultiplier"><option value="1">×1</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option><option value="5">×5</option><option value="6">×6</option><option value="7">×7</option><option value="8">×8</option></select>
+<p>Czas, nagrody i koszt HP rosną wraz z mnożnikiem. Poznanie regionu: jeden odbiór.</p>
+<div id="candidates" role="group" aria-label="Wybierz smoka lub wszystkie"></div>
+<button type="button" id="sendSelected">Wyślij wybrane</button>
 </dialog>
 <div data-view="profil" id="playerProfilePanel" hidden></div>
 <div data-view="ranking" hidden>

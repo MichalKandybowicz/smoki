@@ -230,20 +230,44 @@ class Gameplay(TestCase):
         self.client.logout()
         self.assertEqual(self.client.get('/reports/').status_code, 302)
 
+    def test_inventory_crafting_and_use_tokens(self):
+        Keeper.objects.update(inventory={'Ognisty pył': 2, 'Rubin': 2})
+        token = str(uuid4())
+        data = dict(action='craft', key='might', token=token)
+        for _ in range(2):
+            self.assertEqual(self.client.post('/state/', data).status_code, 200)
+        self.assertEqual(Keeper.objects.get().inventory['Mikstura potęgi'], 1)
+        self.d.refresh_from_db()
+        self.assertEqual(self.d.potions, {})
+        self.assertEqual(self.act('use_item', key='might').status_code, 400)
+        Dragon.objects.update(stage=1)
+        other = Keeper.objects.create(user=User.objects.create_user('Other'))
+        foreign = Dragon.egg(other, 'Obcy')
+        self.assertEqual(self.act('use_item', key='might', id=foreign.pk).status_code, 400)
+        data = dict(action='use_item', key='might', id=self.d.pk, token=str(uuid4()))
+        for _ in range(2):
+            self.assertEqual(self.client.post('/state/', data).status_code, 200)
+        self.assertNotIn('Mikstura potęgi', Keeper.objects.get(pk=self.d.keeper_id).inventory)
+        self.d.refresh_from_db()
+        self.assertGreater(self.d.potions['might'], timezone.now().timestamp())
+        self.assertEqual(self.act('use_item', key='might').status_code, 400)
+
     def test_workshop(self):
         from .models import ExpeditionReport
         inventory = {'Żywica': 2, 'Bursztyn': 1, 'Kryształ': 1, 'Perła': 1,
                      'Obsydian': 2, 'Rubin': 2}
         Keeper.objects.update(inventory=inventory)
-        self.assertEqual(self.act('craft', key='growth').status_code, 400)
-        self.assertEqual(Keeper.objects.get().inventory, inventory)
-        self.act('grow')
         self.assertEqual(self.act('craft', key='growth').status_code, 200)
+        self.assertEqual(Keeper.objects.get().inventory['Esencja wzrostu'], 1)
+        self.assertEqual(self.act('use_item', key='growth').status_code, 400)
+        self.act('grow')
+        self.assertEqual(self.act('use_item', key='growth').status_code, 200)
         self.assertEqual(self.act('grow').json()['dragons'][0]['stage'], 1)
         self.act('join')
-        self.assertEqual(self.act('craft', key='heal').status_code, 400)
+        self.assertEqual(self.act('craft', key='heal').status_code, 200)
+        self.assertEqual(self.act('use_item', key='heal').status_code, 400)
         Dragon.objects.update(wounds=20)
-        healed = self.act('craft', key='heal').json()
+        healed = self.act('use_item', key='heal').json()
         d = healed['dragons'][0]
         self.assertEqual(d['hp'], d['max_hp'])
         self.assertEqual(healed['inventory'], {'Żywica': 1, 'Obsydian': 2, 'Rubin': 2})
@@ -251,9 +275,10 @@ class Gameplay(TestCase):
         self.assertEqual(self.act('craft', key='heal').status_code, 400)
         self.assertEqual(Keeper.objects.get().inventory['Żywica'], 1)
         base = d['routes'][0]['gold']
-        boosted = self.act('craft', key='charm').json()
+        self.assertEqual(self.act('craft', key='charm').status_code, 200)
+        boosted = self.act('use_item', key='charm').json()
         self.assertEqual(boosted['dragons'][0]['routes'][0]['gold'], base + 100)
-        self.assertEqual(self.act('craft', key='charm').status_code, 400)
+        self.assertEqual(self.act('use_item', key='charm').status_code, 400)
         self.act('fly', key='las')
         self.finish()
         result = self.act('collect').json()

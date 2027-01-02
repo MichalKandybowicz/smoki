@@ -104,6 +104,11 @@ function navigate() {
     nestTab = Object.keys(nestRoutes).find(label=>nestRoutes[label]===tab) || 'Smoki'
     if (state) renderNest()
   }
+  if (active.dataset.view==='rzemioslo') {
+    craftPlace = tab==='workshop' ? 'workshop' : 'alchemy'
+    $('#craftTitle').textContent = craftPlace==='workshop' ? 'Warsztat' : 'Alchemik'
+    if (state) workshop()
+  }
   if (active.dataset.view==='bazar') marketTab(tab==='smoki')
   panels.forEach(panel=>panel.hidden=panel!==active)
   document.querySelectorAll('#menu a, #reportsLink').forEach(link=>{
@@ -168,7 +173,7 @@ async function sync(data) {
     const focus = data?.action==='craft' && data.key!=='growth' ? null : state.selected
     current = focus || state.dragons.find(x=>x.id===current)?.id ||
       state.dragons.find(x=>x.team && !x.listed)?.id || state.dragons.find(x=>x.stage)?.id || state.dragons.find(x=>!x.stored)?.id || state.dragons[0]?.id
-    if (data?.action==='fly') $('#dispatch').close()
+    if (data?.action==='fly' && !dispatching) $('#dispatch').close()
     if (data?.action==='release') profile.close()
     if (data?.action === 'breed') {
       $('#breed').reset()
@@ -176,7 +181,7 @@ async function sync(data) {
     }
     if (data?.action === 'buy') $('#egg').closest('dialog').close()
     render()
-    if (state.selected && ['breed','buy'].includes(data?.action) || (data?.action==='craft' && data.key==='growth')) openProfile()
+    if (state.selected && ['breed','buy'].includes(data?.action) || (data?.action==='use_item' && data.key==='growth')) openProfile()
     if (data?.action==='attack') arenaTab(true)
     if (state.message) notify(state.message)
   } catch {
@@ -242,22 +247,11 @@ function selectDragon(d) {
 }
 
 let recipient
+let craftPlace = 'alchemy'
 function workshop() {
-  const subject = state.active.find(x=>x.id===recipient) || state.active.find(x=>x.id===current) || state.active[0]
-  $('#recipient').disabled = !subject
-  if (!subject) {
-    $('#recipient').replaceChildren()
-    $('#recipes').textContent = 'Rozpocznij inkubację jaja, aby użyć składników.'
-    return
-  }
-  const select = $('#recipient')
-  select.replaceChildren(...state.active.map(d=>new Option(
-    d.name+' #'+d.id+' · '+d.age+(d.stage?' · '+d.hp+'/'+d.max_hp+' HP':''),
-    d.id,false,d.id===subject.id)))
-  select.onchange = () => {recipient=Number(select.value); workshop()}
-  $('#recipes').replaceChildren(...Object.entries(state.recipes).map(([key,recipe])=>{
+  $('#recipes').replaceChildren(...Object.entries(state.recipes).filter(([,r])=>(r.category || 'alchemy')===craftPlace).map(([key,recipe])=>{
     const card = document.createElement('article')
-    card.innerHTML = '<h3></h3><p></p><ul></ul><button>Wytwórz i użyj</button><em></em>'
+    card.innerHTML = '<h3></h3><p></p><ul></ul><button>Wytwórz</button><em></em>'
     card.prepend(itemIcon(recipe.name,'recipeIcon'))
     card.querySelector('h3').textContent = recipe.name
     card.querySelector('p').textContent = recipe.effect
@@ -265,7 +259,7 @@ function workshop() {
     for (const item of recipe.items) {
       const row = document.createElement('li')
       const amount = state.inventory[item] || 0
-      const place = subject.routes.find(r=>r.item===item)
+      const place = state.active[0]?.routes.find(r=>r.item===item)
       row.append(itemIcon(item,'ingredientIcon'))
       const label = document.createElement('span')
       label.textContent = item+' '+amount+'/1 · '+(place?.name || 'Warsztat lub giełda')
@@ -274,9 +268,10 @@ function workshop() {
       card.querySelector('ul').append(row)
     }
     const button = card.querySelector('button')
-    button.disabled = missing || !!subject.blocked[key]
-    card.querySelector('em').textContent = subject.blocked[key] || (missing?'Brakuje składników.':'')
-    button.onclick = () => sync({action:'craft',id:subject.id,key})
+    if (recipe.category==='workshop') button.textContent='Wytwórz'
+    button.disabled = missing
+    card.querySelector('em').textContent = missing?'Brakuje składników.':''
+    button.onclick = () => sync({action:'craft',key})
     return card
   }))
 }
@@ -289,7 +284,8 @@ function openProfile() {
 $('#goMap').onclick = $('#backEggs').onclick = () => profile.close()
 $('#firstEgg').onclick = () => selectDragon(state.dragons.find(d=>d.stored))
 $('#seeEggs').onclick = () => { location.hash='gniazdo/jaja' }
-$('#smithGate').onclick = () => { location.hash='gniazdo/magazyn' }
+$('#alchemyGate').onclick = () => { location.hash='rzemioslo/alchemy' }
+$('#smithGate').onclick = () => { location.hash='rzemioslo/workshop' }
 $('#marketGate').onclick = () => { location.hash='bazar' }
 function fighterSelect(selector, id) {
   const available = state.team.filter(d=>d.stage)
@@ -378,7 +374,7 @@ function village() {
   $('#trainerSummary').textContent = 'Trening od '+state.training[0]+' złota'
   const count = Object.values(state.inventory).reduce((sum,quantity)=>sum+quantity,0)
   $('#marketSummary').textContent = 'Surowce w magazynie: '+count
-  const recipes = Object.values(state.recipes)
+  const recipes = Object.values(state.recipes).filter(r=>r.category==='workshop')
   const ready = recipes.filter(r=>r.items.every(item=>state.inventory[item]>0))
   $('#smithSummary').textContent = 'Składniki na receptury: '+ready.length+' / '+recipes.length
   $('#starter').hidden = !!state.active.length || !state.dragons.some(d=>d.stored)
@@ -387,7 +383,27 @@ function village() {
 
 }
 
+function renderEquipment(d, equipment) {
+  equipment.replaceChildren()
+  for (const [slot,label] of Object.entries({head:'Hełm',body:'Korpus',wings:'Skrzydła',paws:'Łapy'})) {
+    const row = document.createElement('label')
+    row.textContent = label+' '
+    const select = document.createElement('select')
+    select.add(new Option('Brak', ''))
+    for (const [key,r] of Object.entries(state.recipes)) {
+      if (r.slot===slot && (state.inventory[r.name]>0 || d.equipment[slot]===key)) select.add(new Option(r.name,key))
+    }
+    select.value = d.equipment[slot] || ''
+    select.disabled = !d.stage || !!d.ready
+    select.onchange = () => sync({action:'equip', id:d.id, slot, key:select.value})
+    row.append(select)
+    equipment.append(row)
+  }
+
+}
+
 function profileStats(d) {
+  renderEquipment(d, $('#equipment'))
   markCard($('.identity'),d)
   $('#rarity').replaceChildren(qualityBadge(d.tier))
   $('#created').textContent = 'Utworzenie jaja · '+(d.created_at?new Date(d.created_at).toLocaleString('pl-PL'):'data nieznana')
@@ -452,8 +468,16 @@ function statRow(name,value,effect) {
 }
 
 function renderInventory() {
+  const recipients = state.dragons.filter(d=>!d.listed)
+  const subject = recipients.find(d=>d.id===recipient) || recipients[0]
+  const select = $('#recipient')
+  select.replaceChildren(...recipients.map(d=>new Option(d.name+' · '+d.age,d.id,false,d.id===subject?.id)))
+  select.disabled = !subject
+  select.onchange = () => { recipient=Number(select.value); renderInventory() }
+  $('#inventoryEquipment').replaceChildren()
+  if (subject) renderEquipment(subject, $('#inventoryEquipment'))
   const items = $('#items')
-  const inventory = Object.entries(state.inventory)
+  const inventory = Object.entries(state.inventory).filter(([,amount])=>amount>0)
   items.className = 'inventoryItems'+(inventory.length?'':' empty')
   if (!inventory.length) {
     items.textContent = 'Pusto. Wyślij smoka po pierwsze łupy.'
@@ -463,6 +487,20 @@ function renderInventory() {
     const entry = document.createElement('span')
     entry.className = 'inventoryItem'
     entry.append(itemIcon(name,'inventoryIcon'),document.createTextNode(name+' × '+amount))
+    const description = document.createElement('p')
+    const recipe = Object.values(state.recipes).find(recipe=>recipe.name===name)
+    const uses = Object.values(state.recipes).filter(recipe=>recipe.items.includes(name)).map(recipe=>recipe.name)
+    description.textContent = recipe?.effect || (uses.length ? 'Składnik receptur: '+uses.join(', ')+'.' : 'Surowiec z wypraw przeznaczony do handlu.')
+    entry.append(description)
+    const key = Object.keys(state.recipes).find(key=>state.recipes[key].name===name)
+    if (recipe && (recipe.slot || ['heal','growth','charm','might','guard','life'].includes(key))) {
+      const button = document.createElement('button')
+      button.textContent = recipe.slot ? 'Załóż' : 'Użyj'
+      button.disabled = !subject || (recipe.slot ? !subject.stage || !!subject.ready : !!subject.blocked[key])
+      button.title = subject?.blocked[key] || ''
+      button.onclick = () => sync({action:recipe.slot?'equip':'use_item',id:subject.id,key,...(recipe.slot?{slot:recipe.slot}:{})})
+      entry.append(button)
+    }
     return entry
   }))
 }
