@@ -145,6 +145,7 @@ class ExpeditionReport(models.Model):
     multiplier = models.PositiveSmallIntegerField(default=1)
     bonus_percent = models.PositiveIntegerField(default=0)
     bonus_gold = models.PositiveIntegerField(default=0)
+    loot = models.JSONField(default=dict)
     quantity = models.PositiveIntegerField(default=0)
 
     class Meta:

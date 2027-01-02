@@ -12,7 +12,7 @@
 {% for r in page %}
 <details class="report">
 <summary><span>{{ r.location }} ×{{ r.multiplier }} · {{ r.dragon_name }} #{{ r.dragon_id }}<em>Powrót {{ r.returned|date:"d.m.Y H:i:s" }}</em></span>
-<span>+{{ r.gold }} złota{% if r.fame %} · +{{ r.fame }} ★{% endif %}<em>{% if r.quantity %}{{ r.item }} × {{ r.quantity }}{% else %}Bez przedmiotów{% endif %}</em></span></summary>
+<span>+{{ r.gold }} złota{% if r.fame %} · +{{ r.fame }} ★{% endif %}<em>{% if r.loot %}{% for item, quantity in r.loot.items %}{{ item }} × {{ quantity }}{% if not forloop.last %} · {% endif %}{% endfor %}{% elif r.quantity %}{{ r.item }} × {{ r.quantity }}{% else %}Bez przedmiotów{% endif %}</em></span></summary>
 <div class="timeline">
 <span>Wylot <b>{{ r.started|date:"d.m.Y H:i:s"|default:"Brak danych" }}</b></span>
 <span>Odbiór <b>{{ r.collected|date:"d.m.Y H:i:s" }}</b></span>

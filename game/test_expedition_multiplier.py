@@ -78,3 +78,32 @@ class ExpeditionMultiplierTests(TestCase):
         self.client.force_login(self.keeper.user)
         self.assertEqual(self.act('fly', key='las').status_code, 200)
         self.assertEqual(ExpeditionReport.objects.get().multiplier, 1)
+
+    def test_multiple_items_and_empty_loot(self):
+        for roll, expected in ((0, {'Żywica': 1, 'Skóra': 1, 'Leśny ekstrakt': 1}), (9999, {})):
+            with self.subTest(roll=roll):
+                Dragon.objects.filter(pk=self.dragon.pk).update(wounds=0, luck=1)
+                self.assertEqual(self.act('fly', key='las').status_code, 200)
+                Dragon.objects.filter(pk=self.dragon.pk).update(ready=timezone.now())
+                with patch('game.rules.random.randrange', return_value=roll), patch(
+                    'game.rules.random.choice', side_effect=['Żywica', 'Skóra', 'Leśny ekstrakt']
+                ):
+                    self.assertEqual(self.act('collect').status_code, 200)
+                report = ExpeditionReport.objects.latest('pk')
+                self.assertEqual(report.loot, expected)
+                self.assertEqual(report.quantity, sum(expected.values()))
+                self.keeper.refresh_from_db()
+                before = dict(self.keeper.inventory)
+                self.assertEqual(self.act('collect').status_code, 400)
+                self.keeper.refresh_from_db()
+                self.assertEqual(self.keeper.inventory, before)
+
+    def test_all_routes_have_valid_shared_item_pools(self):
+        from .rules import MARKET, ROUTES, ROUTE_ITEMS
+        self.assertEqual(set(ROUTES), set(ROUTE_ITEMS))
+        for key, items in ROUTE_ITEMS.items():
+            self.assertGreater(len(set(items)), 1)
+            self.assertTrue(set(items) <= set(MARKET))
+            self.assertEqual(route(self.dragon, key)['items'], items)
+        self.assertIn('Skóra', ROUTE_ITEMS['las'])
+        self.assertIn('Skóra', ROUTE_ITEMS['rzeka'])

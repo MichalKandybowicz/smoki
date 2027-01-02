@@ -37,6 +37,18 @@ ROUTES.update({
     'srebro': ('Srebrna kopalnia', 120, 60, 'Bryłka srebra', 'Ogień'),
 })
 
+ROUTE_ITEMS = {
+    'las': ['Żywica', 'Skóra', 'Leśny ekstrakt'],
+    'rzeka': ['Bursztyn', 'Skóra', 'Lodowa sól'],
+    'gory': ['Kryształ', 'Bryłka żelaza', 'Lodowa sól'],
+    'morze': ['Perła', 'Bursztyn', 'Lodowa sól'],
+    'wulkan': ['Obsydian', 'Bryłka żelaza', 'Ognisty pył'],
+    'wyspy': ['Rubin', 'Perła', 'Bryłka srebra', 'Ognisty pył'],
+    'skory': ['Skóra', 'Żywica', 'Leśny ekstrakt'],
+    'zelazo': ['Bryłka żelaza', 'Kryształ', 'Obsydian'],
+    'srebro': ['Bryłka srebra', 'Bryłka żelaza', 'Rubin'],
+}
+
 def attributes(d):
     return {field: round(genetics.scaled(getattr(d, field), d.tier) + d.stage
                          + genetics.effect(d, field), 2)
@@ -145,7 +157,7 @@ def route(d, key, bonus=0):
     return dict(key=key, name=name, seconds=round(flight),
                 gold=reward + bonus_gold(reward, bonus),
                 max_gold=reward + 10 + bonus_gold(reward + 10, bonus),
-                fame_max=1 + int(seconds >= 90) + int(seconds >= 180), damage=damage, item=item, element=element)
+                fame_max=1 + int(seconds >= 90) + int(seconds >= 180), damage=damage, item=item, items=ROUTE_ITEMS[key], element=element)
 
 
 def archived_parent(parent):
@@ -323,15 +335,20 @@ def play(keeper, data, now):
         report.gold = gold
         report.fame = sum(random.randint(1, r['fame_max']) for _ in range(report.multiplier))
         d.fame += report.fame
+        loot = {}
+        for _ in range(count):
+            item = random.choice(r['items'])
+            loot[item] = loot.get(item, 0) + 1
+        report.loot = loot
         report.quantity = count
         report.save()
         d.gold_charm = False
         keeper.gold += gold
-        if count:
-            item = r['item']
-            keeper.inventory[item] = keeper.inventory.get(item, 0) + count
+        for item, quantity in loot.items():
+            keeper.inventory[item] = keeper.inventory.get(item, 0) + quantity
         keeper.save()
-        message = f"+{gold} złota · +{report.fame} ★ · {r['item']} × {count}"
+        loot_text = " · ".join(f"{item} × {quantity}" for item, quantity in loot.items()) or "Bez przedmiotów"
+        message = f"+{gold} złota · +{report.fame} ★ · {loot_text}"
         knowledge = region_knowledge(keeper)[d.destination]
         message += f" · {r['name']} · poznanie {knowledge}%"
         entry.update(detail=f'{d.name} #{d.pk} · ' + message)

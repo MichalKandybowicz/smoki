@@ -161,7 +161,7 @@ function expeditions() {
     loot.setAttribute('aria-label', 'Możliwe łupy — '+r.name)
     loot.setAttribute('aria-describedby', 'lootTooltip')
     const showLoot = (x, y) => {
-      lootTooltip.textContent = r.item+' · Złoto · Sława. Przedmioty nie są gwarantowane.'
+      lootTooltip.textContent = r.items.join(' · ')+' · Złoto · Sława. Przedmioty nie są gwarantowane.'
       lootTooltip.hidden = false
       positionLootTooltip(x, y)
     }
@@ -177,8 +177,8 @@ function expeditions() {
     card.querySelector('.regionTitle').append(loot)
     const footer=card.querySelector('.regionFooter')
     footer.querySelector('b').textContent = routes.length
-      ? Math.min(...routes.map(x=>x.gold))+'–'+Math.max(...routes.map(x=>x.max_gold))+' złota · '+r.item
-      : r.item
+      ? Math.min(...routes.map(x=>x.gold))+'–'+Math.max(...routes.map(x=>x.max_gold))+' złota · '+r.items.join(', ')
+      : r.items.join(', ')
     const times=routes.length ? routes.map(x=>x.seconds) : [r.seconds]
     const slowest=Math.max(...times), fastest=Math.min(...times)
     footer.querySelector('em').textContent = duration(fastest)+(slowest===fastest?'':'–'+duration(slowest))+
